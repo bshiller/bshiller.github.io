@@ -210,37 +210,35 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     wait(6000)
   ]);
 
-  /* The card turns itself over once, about ten seconds after the last line has appeared.
-     Touching either control hands the card to the reader, and it stops turning by itself. */
+  /* The card turns itself over about ten seconds after the last line has appeared,
+     every time the sequence plays. Turning it by hand cancels that wait. */
   const LEAD = 1.8, INK = 5.6, PAUSE = 10;   /* INK: how long the pen, the message and the light take */
   const front = $('front'), back = $('back');
-  let state = 'sealed', turned = false, handed = false, timer = 0;
+  let state = 'sealed', turned = false, timer = 0;
   function turn(to) {
+    clearTimeout(timer);
     turned = to;
     sheet.classList.toggle('turned', turned);
     front.setAttribute('aria-hidden', String(turned));
     back.setAttribute('aria-hidden', String(!turned));
   }
-  function turnLater(ms) {
+  /* Run the pen, the message and the light from the top, then turn the card over. */
+  function play(lead) {
+    sheet.classList.remove('inked');
+    void sheet.offsetWidth;
+    sheet.style.setProperty('--lead', lead + 's');
+    sheet.classList.add('inked');
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (handed) return;
-      if (!document.hidden) return turn(true);
-      /* Opened in a background tab: wait until someone is actually looking. */
-      const back = () => { if (!document.hidden) { removeEventListener('visibilitychange', back); turnLater(4000); } };
-      addEventListener('visibilitychange', back);
-    }, ms);
+    timer = setTimeout(() => turn(true), (lead + INK + PAUSE) * 1000);
   }
-  function take() { handed = true; clearTimeout(timer); }
 
   function show(animate) {
     state = 'open';
     stage.classList.remove('opening');
     stage.dataset.state = 'open';
     if (animate) {
-      sheet.style.setProperty('--lead', LEAD + 's');
-      sheet.classList.add('enter', 'inked');
-      turnLater((LEAD + INK + PAUSE) * 1000);
+      sheet.classList.add('enter');
+      play(LEAD);
     }
     $('dear').focus({ preventScroll: true });
   }
@@ -254,21 +252,23 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
   $('envelope').addEventListener('click', open);
   $('open-btn').addEventListener('click', open);
 
-  $('turn').addEventListener('click', () => { take(); turn(!turned); });
+  $('turn').addEventListener('click', () => turn(!turned));
   $('replay').addEventListener('click', () => {
-    take();
     const wasTurned = turned;
     if (wasTurned) turn(false);
-    sheet.classList.remove('enter', 'inked');
-    void sheet.offsetWidth;
-    sheet.style.setProperty('--lead', wasTurned ? '1.5s' : '.7s');
-    sheet.classList.add('inked');
+    sheet.classList.remove('enter');
+    play(wasTurned ? 1.5 : .7);
   });
 
-  /* If the page is republished while someone has it open, keep their card open. */
+  /* If the page is republished while someone has it open, keep their card open:
+     on the collage if they had turned it, otherwise playing from the top. */
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ open: state === 'open', turned }));
-  if (hot && hot.ready) hot.ready(d => { if (d && d.open && state === 'sealed') { show(false); if (d.turned) turn(true); } });
+  if (hot && hot.ready) hot.ready(d => {
+    if (!d || !d.open || state !== 'sealed') return;
+    if (d.turned || still.matches) { show(false); if (d.turned) turn(true); }
+    else ready.then(() => show(true));
+  });
 })();
 </script>
 </body>
