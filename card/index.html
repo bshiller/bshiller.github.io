@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A card from the Shiller-Gray family</title>
+<meta name="description" content="A card for you from the Shiller-Gray family.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preload" as="image" href="card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oooh+Baby&family=Playfair+Display:ital@1&display=swap">
+<style>
+/* Colours are sampled from the card itself: its cream border, its slate type, its red pen. */
+:root{--paper:#F4F0E5;--env:#FBF8F0;--ink:#21343B;--pen:#AE3338;--sea:#24454F;--sea-lit:#3A6877;--sea-deep:#18323A;--tide:#2F5266;
+  --hand:"Oooh Baby","Segoe Script","Bradley Hand",cursive;--serif:"Playfair Display",Georgia,serif;
+  --card-w:min(92vw,540px,calc((100svh - 176px)*.72));color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 85% at 50% 18%,var(--sea-lit) 0%,var(--sea) 52%,var(--sea-deep) 100%) fixed var(--sea);color:var(--paper);font-family:var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{min-height:100svh;display:grid;place-items:center;padding:20px 16px 28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+/* Without scripts the card simply shows; with them the envelope comes first. */
+.sealed{display:none}
+.js main:not([data-state=open]) .sealed{display:grid}
+.js main:not([data-state=open]) .opened{display:none}
+@supports not (height:1svh){:root{--card-w:min(92vw,540px,calc((100vh - 176px)*.72))}main{min-height:100vh}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage" data-state="sealed">
+
+<style>
+.sealed{justify-items:center;gap:clamp(22px,4.5vh,38px)}
+.envelope{position:relative;width:min(88vw,540px);aspect-ratio:7/5;cursor:pointer;border:11px solid transparent;border-radius:5px;
+  background:linear-gradient(168deg,#fffdf7 0%,var(--env) 46%,#f1ebdc 100%) padding-box,
+    repeating-linear-gradient(-45deg,var(--pen) 0 13px,var(--env) 13px 26px,var(--tide) 26px 39px,var(--env) 39px 52px) border-box;
+  box-shadow:0 1px 1px rgba(8,22,28,.3),0 22px 44px -14px rgba(8,22,28,.62);animation:bob 5.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-.7deg)}}
+.stamp{position:absolute;top:6%;right:4.5%;width:15.5%;filter:drop-shadow(0 1px 1px rgba(33,52,59,.25));transform:rotate(2.5deg)}
+.postmark{position:absolute;top:8.5%;right:7.5%;width:40%;transform:rotate(-5deg)}
+.addressee{position:absolute;inset:37% 7% 11% 7%;margin:0;display:grid;place-items:center;text-align:center;font-family:var(--hand);color:var(--ink);
+  font-size:clamp(38px,13vw,84px);line-height:1.02;transform:rotate(-2.2deg);-webkit-text-stroke:.45px currentColor}
+.addressee span{display:block;max-width:100%;text-wrap:balance}
+.open-btn{padding:.62em 1.6em .7em;border-radius:999px;background:var(--pen);color:var(--paper);font-style:italic;font-size:clamp(19px,5vw,22px);
+  box-shadow:0 10px 22px -10px rgba(8,22,28,.7);transition:transform .18s ease,background-color .18s ease}
+.open-btn:hover{transform:translateY(-2px);background:#bd3a40}
+.open-btn:active{transform:translateY(0)}
+.opening .envelope{animation:env-out .68s cubic-bezier(.5,0,.8,.35) forwards}
+.opening .open-btn{opacity:0;transition:opacity .2s}
+@keyframes env-out{22%{transform:translateY(-18px) rotate(-2deg);opacity:1}100%{transform:translateY(72vh) rotate(9deg);opacity:0}}
+</style>
+<section class="sealed" aria-label="Your envelope">
+  <div class="envelope" id="envelope">
+    <svg class="stamp" viewBox="0 0 64 78" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="74" fill="#EFE5CE"/>
+      <rect x="2" y="2" width="60" height="74" fill="none" stroke="#FBF8F0" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 7.344"/>
+      <rect x="10" y="10" width="44" height="58" fill="#C9D7DE"/>
+      <circle cx="32" cy="36" r="10.5" fill="#AE3338"/>
+      <path d="M10 46q5.5-5 11 0t11 0 11 0 11 0v22H10z" fill="#2F5266"/>
+      <path d="M10 56q5.5-5 11 0t11 0 11 0 11 0v12H10z" fill="#21343B"/>
+    </svg>
+    <svg class="postmark" viewBox="0 0 168 64" aria-hidden="true">
+      <g fill="none" stroke="#21343B" stroke-width="1.5" stroke-linecap="round" opacity=".58">
+        <circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="20"/>
+        <polygon points="32.0,23.0 34.2,28.9 40.6,29.2 35.6,33.2 37.3,39.3 32.0,35.8 26.7,39.3 28.4,33.2 23.4,29.2 29.8,28.9" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M66 12q9-7 18 0t18 0 18 0 18 0 18 0M66 22q9-7 18 0t18 0 18 0 18 0 18 0M66 32q9-7 18 0t18 0 18 0 18 0 18 0M66 42q9-7 18 0t18 0 18 0 18 0 18 0M66 52q9-7 18 0t18 0 18 0 18 0 18 0"/>
+      </g>
+    </svg>
+    <p class="addressee"><span id="env-name">Friends &amp; family</span></p>
+  </div>
+  <button class="open-btn" id="open-btn" type="button">Open your card</button>
+</section>
+
+<style>
+.opened{display:grid;justify-items:center}
+.sheet{width:var(--card-w);min-width:236px;display:grid;gap:10px}
+.dear{margin:0 0 2px 2px;font-family:var(--hand);font-size:clamp(30px,8vw,46px);line-height:1.1;-webkit-text-stroke:.3px currentColor;
+  transform:rotate(-1.6deg);transform-origin:0 100%;outline:0;text-wrap:balance}
+.card{position:relative;margin:0;aspect-ratio:1350/1875;perspective:1700px}
+/* One card, two printed sides: the beach photo in front, the collage on the back. */
+.flipper{position:absolute;inset:0;border-radius:3px;transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.35,.05,.2,1);
+  box-shadow:0 1px 1px rgba(8,22,28,.3),0 26px 50px -16px rgba(8,22,28,.7)}
+.turned .flipper{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:3px;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.card-img{display:block;width:100%;height:100%}
+/* Small patches laid over the printed card make it appear to be marked up live:
+   clean sky over the red ink wipes away as the pen writes; paper-coloured veils over the
+   message lift one line at a time; then light crosses the last line and leaves it in the pen's red. */
+.ink{position:absolute;display:none}
+.glint{-webkit-mask:linear-gradient(105deg,transparent 0,#000 40%,#000 60%,transparent 100%) -62% 0/38% 100% no-repeat;
+  mask:linear-gradient(105deg,transparent 0,#000 40%,#000 60%,transparent 100%) -62% 0/38% 100% no-repeat}
+.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px}
+.quiet{padding:6px 2px;font-style:italic;font-size:17px;opacity:.82;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.quiet:hover{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .enter .dear{animation:rise .7s .25s cubic-bezier(.2,.8,.25,1) both}
+  .enter .card{animation:card-in .95s cubic-bezier(.2,.9,.25,1) both}
+  .enter .controls{animation:fade .6s 7.5s both}
+  .inked .ink{display:block;animation:var(--t,.4s) var(--d,0s) cubic-bezier(.45,.05,.4,1) both}
+  .inked .ink-strike{animation-name:wipe;--t:.38s;--d:var(--lead,1.8s)}
+  .inked .ink-newyear{animation-name:wipe;--t:1.05s;--d:calc(var(--lead,1.8s) + .78s)}
+  .inked .veil{animation-name:lift;animation-timing-function:ease-out;--t:.55s}
+  .inked .veil-1{--d:calc(var(--lead,1.8s) + 2.35s)}
+  .inked .veil-2{--d:calc(var(--lead,1.8s) + 2.75s)}
+  .inked .veil-3{--d:calc(var(--lead,1.8s) + 3.6s);--t:.45s}
+  .inked .veil-4{--d:calc(var(--lead,1.8s) + 5.05s)}
+  .inked .glint{animation-name:glint;--t:1.1s;--d:calc(var(--lead,1.8s) + 3.85s)}
+  .inked .blush{animation-name:blush;--t:1.1s;--d:calc(var(--lead,1.8s) + 3.85s)}
+}
+@media (prefers-reduced-motion:reduce){#replay{display:none}.controls{justify-content:flex-end}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) rotate(-1.6deg)}}
+@keyframes card-in{from{opacity:0;transform:translateY(54px) rotate(-3.5deg) scale(.93)}}
+@keyframes fade{from{opacity:0}}
+@keyframes wipe{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes lift{from{opacity:1}to{opacity:0}}
+@keyframes glint{0%{opacity:0;-webkit-mask-position:-62% 0;mask-position:-62% 0}12%,88%{opacity:1}100%{opacity:0;-webkit-mask-position:162% 0;mask-position:162% 0}}
+@keyframes blush{from{clip-path:inset(0 130.5% 0 0)}to{clip-path:inset(0 -20.5% 0 0)}}
+</style>
+<section class="opened" id="opened" aria-label="Your card">
+  <div class="sheet" id="sheet">
+    <p class="dear" id="dear" tabindex="-1">Dear <span id="dear-name">friends &amp; family</span>,</p>
+    <figure class="card" id="card">
+      <div class="flipper">
+        <div class="face front" id="front">
+          <img class="card-img" id="card-img" src="card.jpg" width="1350" height="1875" alt="A holiday card: four smiling children standing barefoot on a beach. The headline reads Merry Christmas, with Christmas crossed out in red and New Year! written underneath. Below the photo: After years of meaning to send out holiday cards, we’re proud to present our inaugural one. Naturally, we’re running a little late. Love, the Shiller-Gray family.">
+          <img class="ink ink-strike" src="ink-strike.png" alt="" aria-hidden="true" style="left:43.037%;top:8.693%;width:37.037%;height:1.44%">
+          <img class="ink ink-newyear" src="ink-newyear.png" alt="" aria-hidden="true" style="left:33.185%;top:11.467%;width:33.481%;height:6.08%">
+          <img class="ink veil veil-1" src="veil-1.png" alt="" aria-hidden="true" style="left:12.815%;top:84.373%;width:74.148%;height:3.147%">
+          <img class="ink veil veil-2" src="veil-2.png" alt="" aria-hidden="true" style="left:18.000%;top:87.307%;width:63.778%;height:2.720%">
+          <img class="ink veil veil-3" src="veil-3.png" alt="" aria-hidden="true" style="left:22.000%;top:89.813%;width:55.926%;height:2.880%">
+          <img class="ink veil veil-4" src="veil-4.png" alt="" aria-hidden="true" style="left:27.704%;top:92.480%;width:44.815%;height:2.720%">
+          <img class="ink blush" src="blush.png" alt="" aria-hidden="true" style="left:23.037%;top:89.920%;width:53.852%;height:2.613%">
+          <img class="ink glint" src="glint.png" alt="" aria-hidden="true" style="left:20.519%;top:89.867%;width:58.889%;height:2.720%">
+        </div>
+        <div class="face back" id="back" aria-hidden="true">
+          <img class="card-img" src="collage.jpg" width="1350" height="1875" fetchpriority="low" alt="The other side of the card, with the same greeting and message around four photos, one of each child: beside a Boston and Maine train car, grinning on the beach, holding a soccer trophy, and wearing a tiara in front of a Christmas tree.">
+        </div>
+      </div>
+    </figure>
+    <div class="controls">
+      <button class="quiet" id="replay" type="button">Play it again</button>
+      <button class="quiet" id="turn" type="button">Turn the card over</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+(() => {
+  const doc = document.documentElement;
+  doc.classList.add('js');
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), sheet = $('sheet'), envName = $('env-name'), dearName = $('dear-name');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /* Who is this card for?
+     On your own site:   …/card/?to=David%20%26%20Kate
+     On a claude.ai link: …#David-and-Kate   (only letters, digits and hyphens survive there) */
+  function readName() {
+    let name = '';
+    try {
+      const q = new URLSearchParams(location.search);
+      name = q.get('to') || q.get('name') || '';
+      if (!name && location.hash.length > 1) {
+        name = decodeURIComponent(location.hash.slice(1)).replace(/-and-/gi, ' & ').replace(/[-_+]+/g, ' ');
+      }
+    } catch (e) { name = ''; }
+    return name.replace(/\s+/g, ' ').trim().slice(0, 60);
+  }
+  /* Keep the name on one line when it fits; otherwise let it wrap and shrink to the envelope. */
+  function fitEnvelopeName() {
+    const box = envName.parentElement, st = envName.style;
+    st.fontSize = '';
+    st.whiteSpace = 'nowrap';
+    const start = parseFloat(getComputedStyle(envName).fontSize);
+    const scale = box.clientWidth / envName.scrollWidth;
+    if (scale >= .62) { st.fontSize = Math.floor(start * Math.min(1, scale * .97)) + 'px'; return; }
+    st.whiteSpace = '';
+    let size = start * .8;
+    st.fontSize = size + 'px';
+    for (let i = 0; i < 30 && size > 18 && (envName.scrollWidth > box.clientWidth + 1 || envName.offsetHeight > box.clientHeight); i++) {
+      size *= .94;
+      st.fontSize = size + 'px';
+    }
+  }
+  function address() {
+    const name = readName();
+    envName.textContent = name || 'Friends & family';
+    dearName.textContent = name || 'friends & family';
+    document.title = name ? 'A card for ' + name + ', from the Shiller-Gray family' : 'A card from the Shiller-Gray family';
+    fitEnvelopeName();
+  }
+  address();
+  addEventListener('hashchange', address);
+  addEventListener('resize', fitEnvelopeName);
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('40px "Oooh Baby"').then(fitEnvelopeName, () => {});
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitEnvelopeName);
+  }
+
+  /* Have the picture ready before the envelope lets go of it. */
+  const pictures = [...document.querySelectorAll('.front img')];
+  const ready = Promise.race([
+    Promise.all(pictures.map(img => img.decode ? img.decode().catch(() => {}) : null)),
+    wait(6000)
+  ]);
+
+  /* The card turns itself over once, about ten seconds after the last line has appeared.
+     Touching either control hands the card to the reader, and it stops turning by itself. */
+  const LEAD = 1.8, INK = 5.6, PAUSE = 10;   /* INK: how long the pen, the message and the light take */
+  const front = $('front'), back = $('back');
+  let state = 'sealed', turned = false, handed = false, timer = 0;
+  function turn(to) {
+    turned = to;
+    sheet.classList.toggle('turned', turned);
+    front.setAttribute('aria-hidden', String(turned));
+    back.setAttribute('aria-hidden', String(!turned));
+  }
+  function turnLater(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (handed) return;
+      if (!document.hidden) return turn(true);
+      /* Opened in a background tab: wait until someone is actually looking. */
+      const back = () => { if (!document.hidden) { removeEventListener('visibilitychange', back); turnLater(4000); } };
+      addEventListener('visibilitychange', back);
+    }, ms);
+  }
+  function take() { handed = true; clearTimeout(timer); }
+
+  function show(animate) {
+    state = 'open';
+    stage.classList.remove('opening');
+    stage.dataset.state = 'open';
+    if (animate) {
+      sheet.style.setProperty('--lead', LEAD + 's');
+      sheet.classList.add('enter', 'inked');
+      turnLater((LEAD + INK + PAUSE) * 1000);
+    }
+    $('dear').focus({ preventScroll: true });
+  }
+  function open() {
+    if (state !== 'sealed') return;
+    if (still.matches) return show(false);
+    state = 'opening';
+    stage.classList.add('opening');
+    Promise.all([wait(640), ready]).then(() => show(true));
+  }
+  $('envelope').addEventListener('click', open);
+  $('open-btn').addEventListener('click', open);
+
+  $('turn').addEventListener('click', () => { take(); turn(!turned); });
+  $('replay').addEventListener('click', () => {
+    take();
+    const wasTurned = turned;
+    if (wasTurned) turn(false);
+    sheet.classList.remove('enter', 'inked');
+    void sheet.offsetWidth;
+    sheet.style.setProperty('--lead', wasTurned ? '1.5s' : '.7s');
+    sheet.classList.add('inked');
+  });
+
+  /* If the page is republished while someone has it open, keep their card open. */
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ open: state === 'open', turned }));
+  if (hot && hot.ready) hot.ready(d => { if (d && d.open && state === 'sealed') { show(false); if (d.turned) turn(true); } });
+})();
+</script>
+</body>
+</html>
