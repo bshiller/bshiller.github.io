@@ -49,7 +49,15 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
 .open-btn:hover{transform:translateY(-2px);background:#bd3a40}
 .open-btn:active{transform:translateY(0)}
 .opening .envelope{animation:env-out .68s cubic-bezier(.5,0,.8,.35) forwards}
-.opening .open-btn{opacity:0;transition:opacity .2s}
+.open-row{display:grid;justify-items:center;gap:14px}
+.opening .open-row{opacity:0;transition:opacity .2s}
+/* The card plays music once it is opened; this switch is there before and after. */
+.sound{display:inline-flex;align-items:center;gap:7px;padding:6px 4px;font-style:italic;font-size:16px;opacity:.82}
+.sound:hover{opacity:1}
+.sound svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sound .slash,.sound.off .waves{display:none}
+.sound.off .slash{display:inline}
+@media (prefers-reduced-motion:reduce){.sound{display:none}}
 @keyframes env-out{22%{transform:translateY(-18px) rotate(-2deg);opacity:1}100%{transform:translateY(72vh) rotate(9deg);opacity:0}}
 </style>
 <section class="sealed" aria-label="Your envelope">
@@ -71,7 +79,10 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     </svg>
     <p class="addressee"><span id="env-name">Friends &amp; family</span></p>
   </div>
-  <button class="open-btn" id="open-btn" type="button">Open your card</button>
+  <div class="open-row">
+    <button class="open-btn" id="open-btn" type="button">Open your card</button>
+    <button class="sound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Sound on</span></button>
+  </div>
 </section>
 
 <style>
@@ -79,6 +90,9 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
 .sheet{width:var(--card-w);min-width:236px;display:grid;gap:10px}
 .dear{margin:0 0 2px 2px;font-family:var(--hand);font-size:clamp(30px,8vw,46px);line-height:1.1;-webkit-text-stroke:.3px currentColor;
   transform:rotate(-1.6deg);transform-origin:0 100%;outline:0;text-wrap:balance}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top .sound{flex:none;padding:11px 2px 11px 14px}
+.top .sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card{position:relative;margin:0;aspect-ratio:1350/1875;perspective:1700px}
 /* One card, two printed sides: the beach photo in front, the collage on the back. */
 .flipper{position:absolute;inset:0;border-radius:3px;transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.35,.05,.2,1);
@@ -122,7 +136,10 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
 </style>
 <section class="opened" id="opened" aria-label="Your card">
   <div class="sheet" id="sheet">
-    <p class="dear" id="dear" tabindex="-1">Dear <span id="dear-name">friends &amp; family</span>,</p>
+    <div class="top">
+      <p class="dear" id="dear" tabindex="-1">Dear <span id="dear-name">friends &amp; family</span>,</p>
+      <button class="sound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Sound on</span></button>
+    </div>
     <figure class="card" id="card">
       <div class="flipper">
         <div class="face front" id="front">
@@ -210,6 +227,112 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     wait(6000)
   ]);
 
+  /* Music. The page plays its own music box, so there is no sound file. "Jingle Bells" starts
+     when the envelope is tapped and winds down like a stopped record when the pen strikes;
+     "Auld Lang Syne" follows while "New Year!" is written. Both tunes are in the public domain.
+     Each entry is [note as a MIDI number, length in beats]. */
+  const JINGLE = [[69, 1], [69, 1], [69, 2], [69, 1], [69, 1], [69, 2], [69, 1], [72, 1], [65, 1.5], [67, .5], [69, 4]];
+  const AULD = [[60, 1], [65, 1.5], [65, .5], [65, 1], [69, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [65, .5], [69, 1], [72, 1], [74, 3], [74, 1],
+    [72, 1.5], [69, .5], [69, 1], [65, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [62, .5], [62, 1], [60, 1], [65, 4]];
+  const AULD_BASS = [65, 60, 65, 58, 65, 60, 58, 65];       /* one soft low note at the top of each bar */
+  const music = { on: true, ctx: null, out: null, notes: [], jingleBus: null, tapped: 0, strike: 0 };
+  try { music.on = localStorage.getItem('card-sound') !== 'off'; } catch (e) {}
+
+  /* Browsers only allow sound that starts from a tap, so this is first called from one. */
+  function audio() {
+    try {
+      if (!music.ctx) {
+        const c = music.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const limiter = c.createDynamicsCompressor();
+        music.out = c.createGain();
+        music.out.gain.value = .42;
+        music.out.connect(limiter);
+        limiter.connect(c.destination);
+      }
+      if (music.ctx.state === 'suspended') { const p = music.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+      return true;
+    } catch (e) { music.ctx = null; return false; }
+  }
+  /* A moment on the page's clock, expressed on the sound clock. */
+  const onSoundClock = ms => music.ctx.currentTime + (ms - performance.now()) / 1000;
+  /* One note of the music box: the pitch plus two faint overtones, struck and left to ring. */
+  function ting(bus, midi, t, loud, ring) {
+    const c = music.ctx, hz = 440 * Math.pow(2, (midi - 69) / 12);
+    const env = c.createGain();
+    env.gain.setValueAtTime(.0001, t);
+    env.gain.exponentialRampToValueAtTime(loud, t + .01);
+    env.gain.exponentialRampToValueAtTime(.0001, t + ring);
+    env.connect(bus);
+    const voices = [[1, 1], [2, .3], [4.02, .09]].map(([times, share]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(hz * times, t);
+      g.gain.value = share;
+      o.connect(g); g.connect(env);
+      o.start(t); o.stop(t + ring + .05);
+      return { o, hz: hz * times };
+    });
+    const note = { t, voices };
+    music.notes.push(note);
+    return note;
+  }
+  function hush() {
+    for (const n of music.notes) for (const v of n.voices) { try { v.o.stop(); } catch (e) {} }
+    music.notes = [];
+  }
+  /* Notes already in the past are skipped, so switching sound on part-way joins in at the right place. */
+  function startJingle() {
+    if (!music.on || !music.tapped || !audio()) return;
+    const c = music.ctx, now = c.currentTime;
+    music.jingleBus = c.createGain();
+    music.jingleBus.connect(music.out);
+    let t = onSoundClock(music.tapped) + .05;
+    for (const [midi, beats] of JINGLE) {
+      if (t >= now - .02) ting(music.jingleBus, midi + 12, t, .8, 1.3).jingle = true;
+      t += beats * .25;
+    }
+  }
+  /* Called as soon as the moment of the pen's strike is known. */
+  function strikeUp() {
+    if (!music.on || !music.strike || !music.ctx) return;
+    const c = music.ctx, now = c.currentTime, struck = onSoundClock(music.strike), cut = Math.max(struck, now);
+    for (const n of music.notes) if (n.jingle) for (const v of n.voices) {
+      try {
+        if (n.t >= cut) { v.o.stop(cut); continue; }
+        v.o.frequency.setValueAtTime(v.hz, cut);
+        v.o.frequency.exponentialRampToValueAtTime(v.hz * .4, cut + .55);
+      } catch (e) {}
+    }
+    if (music.jingleBus) {
+      music.jingleBus.gain.setValueAtTime(1, cut);
+      music.jingleBus.gain.linearRampToValueAtTime(0, cut + .6);
+    }
+    const bus = c.createGain();
+    bus.connect(music.out);
+    let t = struck + .78, beat = 0;                           /* .78s after the strike, "New Year!" starts to appear */
+    AULD.forEach(([midi, beats], i) => {
+      if (t >= now - .02) {
+        ting(bus, midi + 12, t, .8, Math.min(2.6, beats * .5 + 1.1));
+        if (i > 0 && beat % 4 === 0) ting(bus, AULD_BASS[beat / 4], t, .3, 2.2);
+      }
+      t += beats * .5;
+      if (i > 0) beat += beats;                              /* the first note is a pickup before bar one */
+    });
+  }
+  function paintSound() {
+    document.querySelectorAll('.sound').forEach(b => {
+      b.classList.toggle('off', !music.on);
+      b.setAttribute('aria-pressed', String(music.on));
+      b.querySelector('span').textContent = music.on ? 'Sound on' : 'Sound off';
+    });
+  }
+  function setSound(on) {
+    music.on = on;
+    try { localStorage.setItem('card-sound', on ? 'on' : 'off'); } catch (e) {}
+    paintSound();
+    if (!on) hush();
+    else if (state === 'open' && music.tapped) { startJingle(); strikeUp(); }
+  }
+
   /* The card turns itself over about ten seconds after the last line has appeared,
      every time the sequence plays. Turning it by hand cancels that wait. */
   const LEAD = 1.8, INK = 5.6, PAUSE = 10;   /* INK: how long the pen, the message and the light take */
@@ -230,6 +353,8 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     sheet.classList.add('inked');
     clearTimeout(timer);
     timer = setTimeout(() => turn(true), (lead + INK + PAUSE) * 1000);
+    music.strike = performance.now() + lead * 1000;
+    strikeUp();
   }
 
   function show(animate) {
@@ -247,6 +372,9 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     if (still.matches) return show(false);
     state = 'opening';
     stage.classList.add('opening');
+    music.tapped = performance.now();
+    music.strike = 0;
+    startJingle();
     Promise.all([wait(640), ready]).then(() => show(true));
   }
   $('envelope').addEventListener('click', open);
@@ -257,8 +385,14 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
     const wasTurned = turned;
     if (wasTurned) turn(false);
     sheet.classList.remove('enter');
-    play(wasTurned ? 1.5 : .7);
+    hush();
+    music.tapped = performance.now();
+    music.strike = 0;
+    startJingle();
+    play(1.5);
   });
+  document.querySelectorAll('.sound').forEach(b => b.addEventListener('click', () => setSound(!music.on)));
+  paintSound();
 
   /* If the page is republished while someone has it open, keep their card open:
      on the collage if they had turned it, otherwise playing from the top. */
