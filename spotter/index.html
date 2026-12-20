@@ -2099,7 +2099,7 @@ function sizeBoard() {
   if (!pz.ok) return;
   b.style.width = '';                                                  // start from the widest the page allows
   if (!b.clientWidth) return;                                          // the tab is hidden; it is sized when shown
-  const fit = Math.max(280, (window.innerHeight - 220) / pz.ratio);    // keep the controls and the whole picture on screen
+  const fit = Math.max(280, (window.innerHeight - 310) / pz.ratio);    // keep the controls and the whole picture on screen
   const w = Math.min(b.clientWidth, fit);
   b.style.width = Math.round(w) + 'px';
   b.style.height = Math.round(w * pz.ratio) + 'px';
