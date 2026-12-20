@@ -303,6 +303,26 @@ body[data-tab="album"] #album, body[data-tab="play"] #play { display: block; }
 #pz-board.done .pz.blank { visibility: visible; }
 #pz-peek { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 9; }
 #pz-msg { margin: 10px 0; min-height: 1.5em; }
+/* play: one game at a time */
+#play-nav { border-top: 0; padding: 0; margin-bottom: 16px; }
+/* crossword */
+#xw-grid { display: grid; --xs: 30px; width: max-content; margin: 10px 0 0 1px; }
+.xc { position: relative; width: var(--xs); height: var(--xs); }
+.xc:not(.blk) { border: 1.5px solid var(--ink); margin: -0.75px; background: var(--paper); box-sizing: content-box; }
+.xc.act { background: var(--tint); }
+.xc input { width: 100%; height: 100%; border: 0; padding: 0; margin: 0; background: transparent; text-align: center; border-radius: 0;
+  font: 600 19px/1 var(--condensed); color: var(--ink); text-transform: uppercase; caret-color: transparent; }
+.xc input:focus, .xc input:focus-visible { outline: none; background: var(--lamp-caution); color: #1C1722; }
+.xc.bad input { color: var(--stop); text-decoration: line-through; }
+.xc small { position: absolute; left: 2px; top: 1px; font: 500 9px/1 var(--text); color: var(--muted); pointer-events: none; z-index: 1; }
+#xw-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 8px; }
+#xw-clues h3 { margin-top: 16px; }
+#xw-clues ul { list-style: none; margin: 0; padding: 0; }
+#xw-clues li { padding: 7px 4px; border-bottom: 1px solid var(--rule); font-size: 15px; cursor: pointer; }
+#xw-clues li.act { background: var(--tint); }
+#xw-clues li.done { color: var(--muted); }
+#xw-clues li b { display: inline-block; min-width: 1.7em; }
+@media (max-width: 560px) { #xw-clues { grid-template-columns: 1fr; } }
 /* the gift pass */
 .gift { position: fixed; inset: 0; z-index: 2000; background: var(--sign); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
 .pass {
@@ -426,9 +446,17 @@ body[data-tab="album"] #album, body[data-tab="play"] #play { display: block; }
 </section>
 
 <section class="page pad" id="play" aria-label="Quiz and puzzles">
+  <div class="views" id="play-nav">
+    <button type="button" data-game="trivia" aria-pressed="true">Trivia</button>
+    <button type="button" data-game="tiles" aria-pressed="false">Tile puzzles</button>
+    <button type="button" data-game="cross" aria-pressed="false">Crosswords</button>
+  </div>
+  <div class="game" id="g-trivia">
   <h2>MBTA trivia</h2>
   <div id="qz"></div>
-  <h3>Tile puzzle</h3>
+  </div>
+  <div class="game" id="g-tiles" hidden>
+  <h2>Tile puzzle</h2>
   <div class="pz-ctl">
     <select id="pz-pic" aria-label="Picture"></select>
     <select id="pz-size" aria-label="Number of tiles">
@@ -445,6 +473,19 @@ body[data-tab="album"] #album, body[data-tab="play"] #play { display: block; }
   <p id="pz-msg"></p>
   <div id="pz-board"></div>
   <p class="note" id="pz-credit"></p>
+  </div>
+  <div class="game" id="g-cross" hidden>
+  <h2>Crossword</h2>
+  <div class="pz-ctl">
+    <select id="xw-pick" aria-label="Crossword"></select>
+    <button type="button" class="btn" id="xw-check">Check letters</button>
+    <button type="button" class="btn" id="xw-reveal">Reveal this word</button>
+    <button type="button" class="btn" id="xw-clear">Clear</button>
+  </div>
+  <p id="xw-msg"></p>
+  <div id="xw-grid"></div>
+  <div id="xw-clues"><div><h3>Across</h3><ul id="xw-across"></ul></div><div><h3>Down</h3><ul id="xw-down"></ul></div></div>
+  </div>
 </section>
 
 <nav class="tabs" aria-label="Sections">
@@ -1458,13 +1499,24 @@ function toast(msg) {
 /* ------------------------------------------------------------------
    Tabs
    ------------------------------------------------------------------ */
+let curGame = 'trivia';
+function showGame(g) {
+  curGame = g || curGame;
+  $$('#play-nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === curGame)));
+  $$('#play .game').forEach(el => { el.hidden = el.id !== 'g-' + curGame; });
+  if (curGame === 'trivia') renderQuiz();
+  else if (curGame === 'tiles') { puzzleInit(); sizeBoard(); }
+  else xwInit();
+}
 function showTab(t) {
+  const direct = { trivia: 'trivia', puzzle: 'tiles', crossword: 'cross' }[t];   // #puzzle and friends open a game directly
+  if (direct) t = 'play';
   if (!['trains', 'album', 'play'].includes(t)) t = 'trains';
   document.body.dataset.tab = t;
   $$('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
   if (t === 'trains') { const m = LT.getMap(); if (m) setTimeout(() => m.invalidateSize(), 60); }
   if (t === 'album') renderAlbum();
-  if (t === 'play') { renderQuiz(); puzzleInit(); sizeBoard(); }
+  if (t === 'play') showGame(direct);
   window.scrollTo(0, 0);
 }
 
@@ -1590,6 +1642,8 @@ const BADGES = [
   ['round10', 'Perfect ten', 'Get all 10 right in a trivia round', () => !!data.quiz.perfect],
   ['rounds10', 'Regular rider', 'Finish 10 trivia rounds', () => (data.quiz.rounds || 0) >= 10],
   ['quiz50', 'Fifty right', 'Answer 50 quiz questions correctly', () => data.quiz.right >= 50],
+  ['xw1', 'Wordsmith', 'Finish a crossword', () => Object.keys((data.xw || {}).done || {}).length >= 1],
+  ['xwall', 'Crossword champion', 'Finish every crossword', () => Object.keys((data.xw || {}).done || {}).length >= CROSSWORDS.length],
   ['pz1', 'Puzzler', 'Finish a tile puzzle', () => data.puzzle.solved >= 1],
   ['pz5', 'Master puzzler', 'Finish a puzzle with 25 tiles or more', () => data.puzzle.max >= 5],
   ['pz8', 'Grand puzzler', 'Finish a puzzle with 64 tiles or more', () => data.puzzle.max >= 8],
@@ -2159,6 +2213,128 @@ function onUp(ev) {
 }
 
 /* ------------------------------------------------------------------
+   Crosswords. The grids are laid out ahead of time by gen_crosswords.py.
+   ------------------------------------------------------------------ */
+const CROSSWORDS = [{"id":"fitchburg","name":"The Fitchburg Line","rows":14,"cols":12,"words":[{"a":"BRANDEIS","clue":"University that shares a station with Roberts","r":0,"c":4,"d":"a","n":1},{"a":"PORTER","clue":"Change here for the Red Line","r":2,"c":2,"d":"a","n":4},{"a":"SHIRLEY","clue":"Stop between North Leominster and Ayer","r":5,"c":5,"d":"a","n":8},{"a":"KENDAL","clue":"___ Green, a stop in Weston","r":7,"c":0,"d":"a","n":10},{"a":"WACHUSETT","clue":"Western end of the Fitchburg Line","r":10,"c":3,"d":"a","n":13},{"a":"INBOUND","clue":"Direction of a train heading for Boston","r":13,"c":0,"d":"a","n":14},{"a":"AYER","clue":"Stop between Shirley and Littleton","r":0,"c":6,"d":"d","n":2},{"a":"CONCORD","clue":"Town with two stations on the line","r":1,"c":3,"d":"d","n":3},{"a":"ZONE","clue":"Lincoln is in fare ___ 4","r":2,"c":10,"d":"d","n":5},{"a":"WALDEN","clue":"Pond the tracks pass near Concord","r":3,"c":1,"d":"d","n":6},{"a":"FITCHBURG","clue":"City the line is named after","r":4,"c":7,"d":"d","n":7},{"a":"LITTLETON","clue":"Town whose station is also named for Route 495","r":5,"c":9,"d":"d","n":9},{"a":"LINCOLN","clue":"The station this page watches","r":7,"c":5,"d":"d","n":11},{"a":"WALTHAM","clue":"City between Brandeis/Roberts and Waverley","r":7,"c":11,"d":"d","n":12}]},{"id":"aboard","name":"Aboard the train","rows":14,"cols":12,"words":[{"a":"PLATFORM","clue":"Where passengers wait for the train","r":0,"c":0,"d":"a","n":1},{"a":"GEEP","clue":"Nickname for a GP40MC engine","r":2,"c":8,"d":"a","n":3},{"a":"LOCOMOTIVE","clue":"The engine that moves the train","r":4,"c":0,"d":"a","n":7},{"a":"ENGINEER","clue":"Person who drives the train","r":6,"c":1,"d":"a","n":9},{"a":"ROTEM","clue":"Hyundai ___, builder of the 1800-series cab cars","r":8,"c":4,"d":"a","n":11},{"a":"CAB","clue":"The engineer's compartment","r":10,"c":8,"d":"a","n":13},{"a":"CROSSING","clue":"Place where a road meets the tracks","r":11,"c":0,"d":"a","n":15},{"a":"SIGNAL","clue":"Trackside light that says stop or go","r":13,"c":5,"d":"a","n":16},{"a":"PURPLE","clue":"The commuter rail's colour","r":0,"c":0,"d":"d","n":1},{"a":"DIESEL","clue":"Fuel that commuter rail engines burn","r":0,"c":9,"d":"d","n":2},{"a":"PUSH","clue":"___-pull: the engine pulls one way and does this on the way back","r":2,"c":11,"d":"d","n":4},{"a":"HORN","clue":"It sounds two long, one short, one long at a crossing","r":3,"c":5,"d":"d","n":5},{"a":"BILEVEL","clue":"Coach with two floors of seats","r":3,"c":7,"d":"d","n":6},{"a":"CONDUCTOR","clue":"Crew member who checks tickets","r":4,"c":2,"d":"d","n":8},{"a":"COACH","clue":"A passenger car","r":8,"c":0,"d":"d","n":10},{"a":"TIES","clue":"Beams that hold the rails in place","r":10,"c":5,"d":"d","n":12},{"a":"BELL","clue":"It rings as the train rolls into a station","r":10,"c":10,"d":"d","n":14}]},{"id":"network","name":"Around the network","rows":14,"cols":12,"words":[{"a":"STOUGHTON","clue":"Branch that shares a line name with Providence","r":0,"c":3,"d":"a","n":1},{"a":"WORCESTER","clue":"Western end of the line through Framingham","r":2,"c":3,"d":"a","n":4},{"a":"FAIRMOUNT","clue":"Line that stays inside Boston","r":4,"c":0,"d":"a","n":6},{"a":"KINGSTON","clue":"End of a line near Plymouth","r":7,"c":3,"d":"a","n":9},{"a":"READVILLE","clue":"End of the Fairmount Line","r":10,"c":3,"d":"a","n":11},{"a":"AMTRAK","clue":"Company that runs the Downeaster to Maine","r":13,"c":4,"d":"a","n":12},{"a":"GREENBUSH","clue":"South Shore line that passes through Cohasset","r":0,"c":7,"d":"d","n":2},{"a":"NORTH","clue":"___ Station, where Fitchburg trains start","r":0,"c":11,"d":"d","n":3},{"a":"HAVERHILL","clue":"North-side line that runs through Reading","r":3,"c":1,"d":"d","n":5},{"a":"ROCKPORT","clue":"Cape Ann town at the end of a line","r":4,"c":3,"d":"d","n":7},{"a":"LOWELL","clue":"Line that stops at Anderson/Woburn","r":6,"c":9,"d":"d","n":8},{"a":"SALEM","clue":"North Shore city on the Newburyport/Rockport Line","r":9,"c":5,"d":"d","n":10}]}];
+const xw = { ready: false, i: 0, P: null, map: {}, w: -1 };
+const xk = (r, c) => r + ',' + c;
+const xwStore = () => (data.xw = data.xw || { letters: {}, done: {} });
+const xwInput = k => document.querySelector('#xw-grid .xc[data-k="' + k + '"] input');
+function xwCells(wi) {
+  const w = xw.P.words[wi], out = [];
+  for (let i = 0; i < w.a.length; i++) out.push(xk(w.r + (w.d === 'd' ? i : 0), w.c + (w.d === 'a' ? i : 0)));
+  return out;
+}
+function xwSize() {
+  const g = $('#xw-grid');
+  if (xw.P && g.parentNode.clientWidth) g.style.setProperty('--xs', Math.floor(Math.min(46, (g.parentNode.clientWidth - 4) / xw.P.cols)) + 'px');
+}
+function xwLoad() {
+  const P = xw.P = CROSSWORDS[xw.i], saved = xwStore().letters[P.id] || {};
+  xw.map = {}; xw.w = -1;
+  P.words.forEach((w, wi) => xwCells(wi).forEach((k, i) => {
+    const m = xw.map[k] || (xw.map[k] = { ch: w.a[i], a: -1, d: -1, num: 0 });
+    m[w.d] = wi; if (i === 0) m.num = w.n;
+  }));
+  let h = '';
+  for (let r = 0; r < P.rows; r++) for (let c = 0; c < P.cols; c++) {
+    const k = xk(r, c), m = xw.map[k];
+    h += m ? '<div class="xc" data-k="' + k + '">' + (m.num ? '<small>' + m.num + '</small>' : '') +
+      '<input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Row ' + (r + 1) + ', column ' + (c + 1) + '" value="' + esc(saved[k] || '') + '"></div>'
+      : '<div class="xc blk"></div>';
+  }
+  const g = $('#xw-grid');
+  g.innerHTML = h; g.style.gridTemplateColumns = 'repeat(' + P.cols + ', var(--xs))';
+  const list = d => P.words.map((w, i) => w.d === d ? '<li data-w="' + i + '"><b>' + w.n + '</b>' + esc(w.clue) + ' (' + w.a.length + ')</li>' : '').join('');
+  $('#xw-across').innerHTML = list('a'); $('#xw-down').innerHTML = list('d');
+  xwSize(); xwProgress();
+}
+function xwSelect(wi) {
+  xw.w = wi;
+  const cells = new Set(wi >= 0 ? xwCells(wi) : []);
+  $$('#xw-grid .xc').forEach(el => el.classList.toggle('act', cells.has(el.dataset.k)));
+  $$('#xw-clues li').forEach(li => li.classList.toggle('act', +li.dataset.w === wi));
+}
+function xwProgress() {
+  const keys = Object.keys(xw.map), st = xwStore(), P = xw.P;
+  let filled = 0, right = 0;
+  for (const k of keys) { const v = xwInput(k).value; if (v) filled++; if (v === xw.map[k].ch) right++; }
+  P.words.forEach((w, wi) => { const li = document.querySelector('#xw-clues li[data-w="' + wi + '"]'); if (li) li.classList.toggle('done', xwCells(wi).every(k => xwInput(k).value === xw.map[k].ch)); });
+  if (right === keys.length) {
+    $('#xw-msg').textContent = 'Solved. Every word is right.';
+    if (!st.done[P.id]) { st.done[P.id] = Date.now(); save(); checkBadges(); }
+  } else $('#xw-msg').textContent = filled + ' of ' + keys.length + ' squares filled. Tap a clue or a square, then type.';
+}
+function xwSet(k, v) {
+  const inp = xwInput(k), st = xwStore(), id = xw.P.id;
+  inp.value = v; inp.parentNode.classList.remove('bad');
+  st.letters[id] = st.letters[id] || {};
+  if (v) st.letters[id][k] = v; else delete st.letters[id][k];
+}
+function xwInit() {
+  if (xw.ready) { xwSize(); return; }
+  xw.ready = true;
+  $('#xw-pick').innerHTML = CROSSWORDS.map((p, i) => '<option value="' + i + '">' + esc(p.name) + '</option>').join('');
+  $('#xw-pick').addEventListener('change', e => { xw.i = +e.target.value; xwLoad(); });
+  const g = $('#xw-grid');
+  let wasFocused = null;
+  g.addEventListener('pointerdown', ev => { const cell = ev.target.closest('.xc'); const inp = cell && cell.querySelector('input'); wasFocused = inp && document.activeElement === inp ? inp : null; });
+  g.addEventListener('click', ev => {
+    const cell = ev.target.closest('.xc'); const inp = cell && cell.querySelector('input');
+    if (!inp) return;
+    if (document.activeElement !== inp) inp.focus();
+    const m = xw.map[cell.dataset.k];
+    if (wasFocused === inp && m.a >= 0 && m.d >= 0) xwSelect(xw.w === m.a ? m.d : m.a);     // tap again to turn the corner
+  });
+  g.addEventListener('focusin', ev => {
+    const cell = ev.target.closest('.xc');
+    if (!cell) return;
+    const k = cell.dataset.k, m = xw.map[k];
+    if (xw.w < 0 || xwCells(xw.w).indexOf(k) < 0) xwSelect(m.a >= 0 ? m.a : m.d);
+    try { ev.target.select(); } catch (e) { /* fine */ }
+  });
+  g.addEventListener('input', ev => {
+    const cell = ev.target.closest('.xc');
+    if (!cell) return;
+    const k = cell.dataset.k, v = ev.target.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase();
+    xwSet(k, v); save();
+    if (v && xw.w >= 0) { const cells = xwCells(xw.w), i = cells.indexOf(k); if (i >= 0 && i < cells.length - 1) xwInput(cells[i + 1]).focus(); }
+    xwProgress();
+  });
+  g.addEventListener('keydown', ev => {
+    const cell = ev.target.closest && ev.target.closest('.xc');
+    if (!cell) return;
+    const k = cell.dataset.k, rc = k.split(',').map(Number);
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[ev.key];
+    if (step) { const t = xwInput(xk(rc[0] + step[0], rc[1] + step[1])); if (t) { t.focus(); ev.preventDefault(); } return; }
+    if (ev.key === 'Backspace' && !ev.target.value && xw.w >= 0) {
+      const cells = xwCells(xw.w), i = cells.indexOf(k);
+      if (i > 0) { xwSet(cells[i - 1], ''); save(); xwInput(cells[i - 1]).focus(); xwProgress(); }
+      ev.preventDefault();
+    }
+  });
+  $('#xw-clues').addEventListener('click', ev => {
+    const li = ev.target.closest('li[data-w]');
+    if (!li) return;
+    xwSelect(+li.dataset.w);
+    const first = xwInput(xwCells(xw.w)[0]);
+    first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  $('#xw-check').addEventListener('click', () => {
+    let bad = 0;
+    for (const k in xw.map) { const inp = xwInput(k), wrong = !!inp.value && inp.value !== xw.map[k].ch; inp.parentNode.classList.toggle('bad', wrong); if (wrong) bad++; }
+    toast(bad ? bad + (bad === 1 ? ' letter is wrong' : ' letters are wrong') : 'No wrong letters so far');
+  });
+  $('#xw-reveal').addEventListener('click', () => {
+    if (xw.w < 0) { toast('Tap a clue first'); return; }
+    xwCells(xw.w).forEach(k => xwSet(k, xw.map[k].ch)); save(); xwProgress();
+  });
+  $('#xw-clear').addEventListener('click', () => { for (const k in xw.map) xwSet(k, ''); save(); xwSelect(-1); xwProgress(); });
+  window.addEventListener('resize', xwSize);
+  xwLoad();
+}
+
+/* ------------------------------------------------------------------
    The gift pass and start-up
    ------------------------------------------------------------------ */
 function showName() { $('#subline').textContent = data.name ? 'Chief spotter ' + data.name : 'Fitchburg Line spotter\u2019s post'; }
@@ -2178,7 +2354,8 @@ LT.onTick.push(onTick);
 LT.onLive.push(onLive);
 initAlbum(); initSound(); initNetwork(); initQuiz(); initGift();
 showTab(location.hash.slice(1));
-window.SPOTTER = { data, addCatch, checkBadges };   // handy for looking around in the browser console
+$('#play-nav').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) showGame(b.dataset.game); });
+window.SPOTTER = { data, addCatch, checkBadges, CROSSWORDS };   // handy for looking around in the browser console
 })();
 </script>
 </body>
