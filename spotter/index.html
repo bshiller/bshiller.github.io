@@ -426,7 +426,7 @@ body[data-tab="album"] #album, body[data-tab="play"] #play { display: block; }
 </section>
 
 <section class="page pad" id="play" aria-label="Quiz and puzzles">
-  <h2>Train quiz</h2>
+  <h2>MBTA trivia</h2>
   <div id="qz"></div>
   <h3>Tile puzzle</h3>
   <div class="pz-ctl">
@@ -444,6 +444,7 @@ body[data-tab="album"] #album, body[data-tab="play"] #play { display: block; }
   <label class="pz-hint"><input type="checkbox" id="pz-hints"> Mark tiles that are in the right place</label>
   <p id="pz-msg"></p>
   <div id="pz-board"></div>
+  <p class="note" id="pz-credit"></p>
 </section>
 
 <nav class="tabs" aria-label="Sections">
@@ -1412,8 +1413,12 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
    ------------------------------------------------------------------ */
 const PUZZLES = [
   { id: 'lights', name: 'Holiday lights train', src: 'puzzles/holiday-lights-train.jpg', n: 8 },   // n: tiles per side it opens with
-  { id: 'holiday', name: 'Holiday train', src: 'puzzles/holiday-train.svg' },
-  { id: 'heritage', name: 'Heritage engine', src: 'puzzles/heritage-engine.svg' },
+  { id: 'northstation', name: 'North Station', src: 'puzzles/north-station.jpg', n: 6 },
+  { id: 'southacton', name: 'South Acton station', src: 'puzzles/south-acton-station.jpg', n: 6 },
+  { id: 'autumn', name: 'Autumn at the station', src: 'puzzles/autumn-boarding.jpg', n: 6 },
+  { id: 'map', name: 'Commuter rail map', src: 'puzzles/commuter-rail-map.jpg', n: 6, credit: 'Map by the MBTA, February 2025.' },
+  { id: 'holiday', name: 'Holiday train, a drawing', src: 'puzzles/holiday-train.svg' },
+  { id: 'heritage', name: 'Heritage engine, a drawing', src: 'puzzles/heritage-engine.svg' },
 ];
 
 // The sticker book: [kind, title, first number, last number]
@@ -1459,7 +1464,7 @@ function showTab(t) {
   $$('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
   if (t === 'trains') { const m = LT.getMap(); if (m) setTimeout(() => m.invalidateSize(), 60); }
   if (t === 'album') renderAlbum();
-  if (t === 'play') { if (!quiz.q) nextQuestion(); puzzleInit(); sizeBoard(); }
+  if (t === 'play') { renderQuiz(); puzzleInit(); sizeBoard(); }
   window.scrollTo(0, 0);
 }
 
@@ -1582,6 +1587,8 @@ const BADGES = [
   ['lines8', 'System explorer', 'See trains on 8 different lines on the all-lines map', () => data.lines.length >= 8],
   ['fast70', 'Seventy club', 'Find a train doing 70 mph or more on the all-lines map', () => data.topMph >= 70],
   ['quiz10', 'Quiz whiz', 'Answer 10 quiz questions in a row', () => data.quiz.best >= 10],
+  ['round10', 'Perfect ten', 'Get all 10 right in a trivia round', () => !!data.quiz.perfect],
+  ['rounds10', 'Regular rider', 'Finish 10 trivia rounds', () => (data.quiz.rounds || 0) >= 10],
   ['quiz50', 'Fifty right', 'Answer 50 quiz questions correctly', () => data.quiz.right >= 50],
   ['pz1', 'Puzzler', 'Finish a tile puzzle', () => data.puzzle.solved >= 1],
   ['pz5', 'Master puzzler', 'Finish a puzzle with 25 tiles or more', () => data.puzzle.max >= 5],
@@ -1819,6 +1826,66 @@ const FACTS = [
   { q: 'What is a cab car?', a: 'A passenger car with driving controls at one end', x: ['A locomotive with no engine', 'The car where tickets are sold', 'A car that only carries bicycles'], why: 'When the engine pushes from the back, the engineer drives from the cab car at the front.' },
   { q: 'The live data this page uses names each train by the number of which vehicle?', a: 'Its cab car', x: ['Its locomotive', 'Its middle coach', 'Its conductor\u2019s badge'], why: 'That is why the album fills in cab cars by itself and you add the engines.' },
   { q: 'Which numbers do the MBTA\u2019s GP40MC locomotives carry?', a: '1115 to 1139', x: ['2000 to 2039', '1700 to 1724', '1025 to 1036'], why: 'The GP40MCs, nicknamed Geeps, are numbered 1115 to 1139.' },
+  // Commuter rail
+  { c: 'cr', q: 'What colour does the MBTA use for the commuter rail?', a: 'Purple', x: ['Silver', 'Orange', 'Blue'], why: 'Purple is the commuter rail colour on the map, and it is the stripe on the trains.' },
+  { c: 'cr', q: 'Which two Boston stations do commuter rail lines start from?', a: 'North Station and South Station', x: ['Park Street and Downtown Crossing', 'Back Bay and Kenmore', 'Alewife and Braintree'], why: 'Four lines use North Station and the rest use South Station. No track joins the two.' },
+  { c: 'cr', q: 'Which Boston terminal do Fitchburg Line trains use?', a: 'North Station', x: ['South Station', 'Back Bay', 'Park Street'], why: 'The Fitchburg, Lowell, Haverhill and Newburyport/Rockport lines all end at North Station.' },
+  { c: 'cr', q: 'How many commuter rail lines leave from North Station?', a: '4', x: ['2', '6', '8'], why: 'Fitchburg, Lowell, Haverhill and Newburyport/Rockport. Every other line leaves from South Station.' },
+  { c: 'cr', q: 'Which arena sits on top of North Station?', a: 'TD Garden', x: ['Fenway Park', 'Gillette Stadium', 'Agganis Arena'], why: 'The Bruins and the Celtics play right above the platforms.' },
+  { c: 'cr', q: 'What do MBTA commuter rail locomotives burn?', a: 'Diesel fuel', x: ['Coal', 'Natural gas', 'Nothing, they use overhead wires'], why: 'They are diesel-electric: a diesel engine turns a generator, and electric motors turn the wheels.' },
+  { c: 'cr', q: 'Which other state do MBTA commuter trains reach?', a: 'Rhode Island', x: ['New Hampshire', 'Connecticut', 'Maine'], why: 'The Providence/Stoughton Line runs through Providence to Wickford Junction.' },
+  { c: 'cr', q: 'What is push-pull operation?', a: 'The engine pulls the train one way and pushes it back', x: ['Two engines pull in opposite directions', 'A second engine helps on hills', 'The train is turned around on a loop'], why: 'The engine stays at one end. Going the other way, the engineer drives from the cab car.' },
+  { c: 'cr', q: 'On an MBTA commuter train, which end is the cab car usually on?', a: 'The end nearer Boston', x: ['The end farther from Boston', 'The middle', 'Whichever end is in front'], why: 'The engine is usually at the outer end, so trains heading into Boston are led by the cab car.' },
+  { c: 'cr', q: 'Which pond does the Fitchburg Line pass between Lincoln and Concord?', a: 'Walden Pond', x: ['Jamaica Pond', 'Spy Pond', 'Fresh Pond'], why: 'The tracks run along the shore of Walden Pond, where Henry David Thoreau lived in the 1840s.' },
+  { c: 'cr', q: 'What horn signal does a train sound for a road crossing?', a: 'Two long, one short, one long', x: ['Three short', 'One very long', 'Short, short, long'], why: 'Railroads all over North America use the same signal. It is the horn on this page.' },
+  { c: 'cr', q: 'How far apart are the rails on MBTA commuter rail track?', a: '4 feet 8\u00bd inches', x: ['3 feet', '5 feet 6 inches', '6 feet'], why: 'That is standard gauge, used by most of the world\u2019s railroads.' },
+  { c: 'cr', q: 'Which seasonal train runs from Boston to Cape Cod?', a: 'CapeFLYER', x: ['Downeaster', 'Acela', 'Lake Shore Limited'], why: 'It runs on summer weekends from South Station to Hyannis.' },
+  { c: 'cr', q: 'Amtrak\u2019s Downeaster to Maine leaves from which Boston station?', a: 'North Station', x: ['South Station', 'Back Bay', 'Porter'], why: 'Amtrak trains to New York and beyond leave from South Station instead.' },
+  { c: 'cr', q: 'Which two cities got commuter rail back in March 2025?', a: 'Fall River and New Bedford', x: ['Springfield and Pittsfield', 'Nashua and Manchester', 'Salem and Gloucester'], why: 'South Coast Rail opened on March 24, 2025, their first passenger trains in about 65 years.' },
+  { c: 'cr', q: 'About how fast is the top speed of an MBTA commuter train?', a: '79 mph', x: ['45 mph', '110 mph', '150 mph'], why: 'Watch the all-lines map on this page and you will sometimes catch a train right at 79.' },
+  { c: 'cr', q: 'Which commuter rail line runs entirely inside the city of Boston?', a: 'Fairmount Line', x: ['Needham Line', 'Greenbush Line', 'Lowell Line'], why: 'It runs from South Station to Readville.' },
+  { c: 'cr', q: 'At which station does the Newburyport/Rockport Line split in two?', a: 'Beverly', x: ['Salem', 'Lynn', 'Ipswich'], why: 'After Beverly one branch goes to Newburyport and the other to Rockport.' },
+  { c: 'cr', q: 'Forge Park/495 is the end of which line?', a: 'Franklin/Foxboro Line', x: ['Worcester Line', 'Needham Line', 'Kingston Line'], why: 'The same line also has a branch to Foxboro, next to Gillette Stadium.' },
+  { c: 'cr', q: 'Wickford Junction is the end of which line?', a: 'Providence/Stoughton Line', x: ['Fall River/New Bedford Line', 'Franklin/Foxboro Line', 'Greenbush Line'], why: 'Wickford Junction is in Rhode Island, south of Providence and T.F. Green Airport.' },
+  { c: 'cr', q: 'Which station became the western end of the Fitchburg Line in 2016?', a: 'Wachusett', x: ['Fitchburg', 'Ayer', 'Shirley'], why: 'Before Wachusett opened, trains ended at Fitchburg.' },
+  // Subway and trolleys
+  { c: 'sub', q: 'Which line crosses the Charles River on the Longfellow Bridge?', a: 'Red Line', x: ['Green Line', 'Orange Line', 'Blue Line'], why: 'Red Line trains run down the middle of the bridge between Charles/MGH and Kendall/MIT.' },
+  { c: 'sub', q: 'Which two stations are the ends of the Orange Line?', a: 'Oak Grove and Forest Hills', x: ['Alewife and Braintree', 'Bowdoin and Wonderland', 'Lechmere and Riverside'], why: 'Oak Grove is in Malden and Forest Hills is in Jamaica Plain.' },
+  { c: 'sub', q: 'Which two stations are the ends of the Blue Line?', a: 'Bowdoin and Wonderland', x: ['Oak Grove and Forest Hills', 'Alewife and Ashmont', 'Airport and Aquarium'], why: 'Bowdoin is downtown and Wonderland is in Revere.' },
+  { c: 'sub', q: 'The Red Line splits in two in the south. Where do the branches end?', a: 'Ashmont and Braintree', x: ['Alewife and Davis', 'Mattapan and Quincy Center', 'Forest Hills and Readville'], why: 'All Red Line trains start at Alewife in the north.' },
+  { c: 'sub', q: 'Which letters name the four Green Line branches?', a: 'B, C, D and E', x: ['A, B, C and D', 'N, S, E and W', 'W, X, Y and Z'], why: 'There used to be an A branch to Watertown. It stopped running in 1969.' },
+  { c: 'sub', q: 'Which Green Line branch ends at Riverside?', a: 'D', x: ['B', 'C', 'E'], why: 'B ends at Boston College, C at Cleveland Circle and E at Heath Street.' },
+  { c: 'sub', q: 'Which Green Line branch ends at Boston College?', a: 'B', x: ['C', 'D', 'E'], why: 'C ends at Cleveland Circle, D at Riverside and E at Heath Street.' },
+  { c: 'sub', q: 'Which is the deepest station on the T?', a: 'Porter', x: ['Park Street', 'Harvard', 'Aquarium'], why: 'Porter\u2019s Red Line platforms are about 105 feet underground. The Fitchburg Line stops there too, up at street level.' },
+  { c: 'sub', q: 'Which Red Line station is also a Fitchburg Line stop?', a: 'Porter', x: ['Alewife', 'Davis', 'Harvard'], why: 'Porter is the last stop before North Station for inbound Fitchburg trains.' },
+  { c: 'sub', q: 'Blue Line trains get power two different ways. Where do they switch?', a: 'Airport station', x: ['Government Center', 'Maverick', 'Wonderland'], why: 'Toward downtown they use a third rail; toward Wonderland they use an overhead wire.' },
+  { c: 'sub', q: 'What runs on the Silver Line?', a: 'Buses', x: ['Streetcars', 'Subway trains', 'Ferries'], why: 'It is a bus line, even though it appears on the rapid transit map.' },
+  { c: 'sub', q: 'The Mattapan Line still runs streetcars built in which decade?', a: 'The 1940s', x: ['The 1900s', 'The 1970s', 'The 1990s'], why: 'They are PCC streetcars built in the mid-1940s, among the oldest still in daily service anywhere.' },
+  { c: 'sub', q: 'Which lines meet at Park Street?', a: 'Red and Green', x: ['Orange and Blue', 'Red and Orange', 'Green and Blue'], why: 'Park Street is one of the two oldest subway stations in America.' },
+  { c: 'sub', q: 'Which lines meet at Downtown Crossing?', a: 'Red and Orange', x: ['Red and Green', 'Green and Blue', 'Orange and Blue'], why: 'It is one stop from Park Street on the Red Line.' },
+  { c: 'sub', q: 'Which lines meet at Government Center?', a: 'Green and Blue', x: ['Red and Green', 'Red and Orange', 'Orange and Blue'], why: 'It is the only place to change between the Green and Blue lines.' },
+  { c: 'sub', q: 'Which lines meet at State?', a: 'Orange and Blue', x: ['Red and Green', 'Red and Orange', 'Green and Blue'], why: 'State is next to the Old State House.' },
+  { c: 'sub', q: 'Which two subway lines stop at North Station?', a: 'Orange and Green', x: ['Red and Blue', 'Red and Orange', 'Green and Blue'], why: 'You can change there between the subway and the Fitchburg Line.' },
+  { c: 'sub', q: 'How do Green Line trolleys get their power?', a: 'From an overhead wire', x: ['From a third rail', 'From a diesel engine', 'From a cable under the street'], why: 'A pantograph on the roof presses against the wire.' },
+  { c: 'sub', q: 'In 2022 the Green Line was extended north. Where do the two new branches end?', a: 'Union Square and Medford/Tufts', x: ['Lechmere and Sullivan Square', 'Porter and Davis', 'Assembly and Wellington'], why: 'D trains now run to Union Square and E trains to Medford/Tufts.' },
+  { c: 'sub', q: 'What is the T\u2019s reusable fare card called?', a: 'CharlieCard', x: ['MetroCard', 'Oyster card', 'SmarTrip'], why: 'It is named after Charlie, the rider in the old song \u201cM.T.A.\u201d who could never get off the train.' },
+  { c: 'sub', q: 'Which Red Line station is named after a fish?', a: 'Alewife', x: ['Braintree', 'Wollaston', 'Savin Hill'], why: 'Alewives are a kind of herring. Alewife Brook runs nearby.' },
+  { c: 'sub', q: 'Wonderland station is named after what?', a: 'An old amusement park', x: ['A storybook', 'A shopping mall', 'A candy factory'], why: 'Wonderland amusement park stood there in the early 1900s.' },
+  // History
+  { c: 'hist', q: 'In what year did Boston open the first subway in America?', a: '1897', x: ['1865', '1912', '1930'], why: 'The Tremont Street Subway opened in September 1897. Green Line trolleys still use it.' },
+  { c: 'hist', q: 'Which two stations were the first on America\u2019s first subway?', a: 'Park Street and Boylston', x: ['Harvard and Central', 'State and Aquarium', 'Kenmore and Copley'], why: 'The first section ran between those two stations under Boston Common.' },
+  { c: 'hist', q: 'In what year was the MBTA created?', a: '1964', x: ['1897', '1947', '1985'], why: 'It replaced the MTA, the agency in the Charlie song.' },
+  { c: 'hist', q: 'In the song \u201cM.T.A.\u201d, why can\u2019t Charlie get off the train?', a: 'He needs one more nickel for the exit fare', x: ['The doors are stuck', 'He fell asleep', 'He lost his ticket'], why: 'The song was written in 1949 to protest a fare increase.' },
+  { c: 'hist', q: 'Why is the Red Line red?', a: 'It ran to Harvard, whose colour is crimson', x: ['It has red brick stations', 'It was the first line built', 'Its first trains were painted red'], why: 'The colours were chosen in 1965.' },
+  { c: 'hist', q: 'Why is the Green Line green?', a: 'It runs along the Emerald Necklace parks', x: ['Its trolleys were always green', 'It goes to Greenbush', 'It was the cheapest paint'], why: 'The Emerald Necklace is the chain of parks designed by Frederick Law Olmsted.' },
+  { c: 'hist', q: 'Why is the Blue Line blue?', a: 'It runs under Boston Harbor and along the shore', x: ['It ends at Blue Hill', 'Its tunnels are tiled in blue', 'It was built by the Blue Company'], why: 'It was the first subway tunnel in North America to go under a body of water.' },
+  { c: 'hist', q: 'The usual story is that the Orange Line is named after what?', a: 'Orange Street, an old name for part of Washington Street', x: ['An orange grove at Oak Grove', 'The colour of its first trains', 'A Dutch prince'], why: 'That is the story the T tells. The designer who picked the colours said orange was just a good match for the others.' },
+  { c: 'hist', q: 'In what year did the T give its lines their colours?', a: '1965', x: ['1897', '1947', '1990'], why: 'Before then the lines were known by the names of their routes.' },
+  { c: 'hist', q: 'Where did the Green Line\u2019s old A branch go?', a: 'Watertown', x: ['Arlington', 'Allston only', 'Arborway'], why: 'It closed in 1969, which is why the branches now start at B.' },
+  { c: 'hist', q: 'The tunnel that carries the Blue Line under Boston Harbor opened in which year?', a: '1904', x: ['1897', '1934', '1952'], why: 'It was built for streetcars. Subway trains took over in 1924.' },
+  { c: 'hist', q: 'In what year did South Station open?', a: '1899', x: ['1848', '1925', '1964'], why: 'For a while it was the busiest railroad station in the world.' },
+  { c: 'hist', q: 'Which elevated railway closed when the Orange Line moved in 1987?', a: 'The Washington Street Elevated', x: ['The Atlantic Avenue Elevated', 'The Charlestown Elevated', 'The Lechmere Viaduct'], why: 'The Orange Line moved into the Southwest Corridor, next to the commuter rail tracks.' },
+  { c: 'hist', q: 'Which railroad built the line through Lincoln in the 1840s?', a: 'The Fitchburg Railroad', x: ['The Boston and Albany', 'The Old Colony', 'The New Haven'], why: 'It reached Fitchburg in 1845 and later became part of the Boston and Maine.' },
 ];
 const GENS = [
   () => {
@@ -1870,36 +1937,65 @@ const GENS = [
       why: vs.slice(0, 4).map(v => nm(v) + ' is doing ' + Math.round(v.speed * 2.23694) + ' mph').join(', ') + '.' };
   },
 ];
-const quiz = { q: null, recent: [] };
-function nextQuestion() {
-  let q = null;
-  for (let tries = 0; tries < 30 && !q; tries++) {
-    const c = Math.random() < 0.55 ? pick(GENS)() : pick(FACTS);
-    if (c && c.x.length && !quiz.recent.includes(c.q)) q = c;
+const CATS = [['all', 'Everything'], ['line', 'Fitchburg Line, from live data'], ['fleet', 'Engines and cars'], ['cr', 'Commuter rail'], ['sub', 'Subway and trolleys'], ['hist', 'History']];
+const RANKS = ['Trainee', 'Trainee', 'Trainee', 'Trainee', 'Conductor', 'Conductor', 'Conductor', 'Engineer', 'Engineer', 'Dispatcher', 'Superintendent'];
+const ROUND = 10;
+const quiz = { cat: 'all', round: null, q: null };
+function makeQuestion(used) {
+  const pool = quiz.cat === 'all' ? FACTS : FACTS.filter(f => (f.c || 'fleet') === quiz.cat);
+  for (let tries = 0; tries < 80; tries++) {
+    const c = quiz.cat === 'line' || (quiz.cat === 'all' && Math.random() < 0.25) ? pick(GENS)() : (pool.length ? pick(pool) : null);
+    if (c && c.x.length && !used.has(c.q)) return c;
   }
-  if (!q) q = pick(FACTS);
-  quiz.recent.push(q.q); if (quiz.recent.length > 8) quiz.recent.shift();
-  quiz.q = { q: q.q, a: q.a, why: q.why, opts: shuffle([q.a].concat(q.x)), picked: null };
+  return pick(FACTS.filter(f => !used.has(f.q))) || pick(FACTS);
+}
+function startRound() { quiz.round = { n: 0, right: 0, used: new Set(), done: false }; nextQuestion(); }
+function nextQuestion() {
+  const r = quiz.round, z = data.quiz;
+  if (r.n >= ROUND) {
+    r.done = true; quiz.q = null;
+    z.rounds = (z.rounds || 0) + 1; z.bestRound = Math.max(z.bestRound || 0, r.right);
+    if (r.right === ROUND) z.perfect = true;
+    save(); renderQuiz(); checkBadges();
+    return;
+  }
+  const c = makeQuestion(r.used);
+  r.used.add(c.q); r.n++;
+  quiz.q = { q: c.q, a: c.a, why: c.why, opts: shuffle([c.a].concat(c.x)), picked: null };
   renderQuiz();
 }
 function renderQuiz() {
-  const q = quiz.q, z = data.quiz;
-  $('#qz').innerHTML = '<p class="qz-q">' + esc(q.q) + '</p><div class="qz-opts">' +
-    q.opts.map((o, i) => '<button type="button" data-i="' + i + '"' + (q.picked != null ? ' disabled' : '') +
-      ' class="' + (q.picked != null && o === q.a ? 'right' : q.picked === i ? 'wrong' : '') + '">' + esc(o) + '</button>').join('') + '</div>' +
-    (q.picked != null ? '<p class="qz-why"><strong>' + (q.opts[q.picked] === q.a ? 'Right.' : 'Not this time.') + '</strong> ' + esc(q.why) + '</p><button type="button" class="btn" id="qz-next">Next question</button>' : '') +
-    '<p class="qz-score">' + z.right + ' right out of ' + z.total + '. Current run ' + z.streak + ', best run ' + z.best + '.</p>';
+  const r = quiz.round, q = quiz.q, z = data.quiz;
+  const subject = '<select id="qz-cat" aria-label="Subject">' + CATS.map(c => '<option value="' + c[0] + '"' + (c[0] === quiz.cat ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select>';
+  const career = '<p class="qz-score">All time: ' + z.right + ' right out of ' + z.total + ', ' + (z.rounds || 0) + (z.rounds === 1 ? ' round' : ' rounds') + ' played, best round ' + (z.bestRound || 0) + ' of ' + ROUND + ', longest run ' + z.best + '.</p>';
+  let h;
+  if (!r) {
+    h = '<p>' + FACTS.length + ' questions about the T, plus new ones made from live train data. Ten questions a round.</p>' +
+      '<div class="pz-ctl">' + subject + '<button type="button" class="btn" id="qz-start">Start a round</button></div>' + career;
+  } else if (r.done) {
+    h = '<p class="qz-q">You got ' + r.right + ' of ' + ROUND + '. Rank: ' + RANKS[r.right] + '.</p>' +
+      '<div class="pz-ctl">' + subject + '<button type="button" class="btn" id="qz-start">Play another round</button></div>' + career;
+  } else {
+    h = '<p class="qz-score">Question ' + r.n + ' of ' + ROUND + ', ' + r.right + ' right so far</p><p class="qz-q">' + esc(q.q) + '</p><div class="qz-opts">' +
+      q.opts.map((o, i) => '<button type="button" data-i="' + i + '"' + (q.picked != null ? ' disabled' : '') +
+        ' class="' + (q.picked != null && o === q.a ? 'right' : q.picked === i ? 'wrong' : '') + '">' + esc(o) + '</button>').join('') + '</div>' +
+      (q.picked != null ? '<p class="qz-why"><strong>' + (q.opts[q.picked] === q.a ? 'Right.' : 'Not this time.') + '</strong> ' + esc(q.why) +
+        '</p><button type="button" class="btn" id="qz-next">' + (r.n >= ROUND ? 'See my score' : 'Next question') + '</button>' : '');
+  }
+  $('#qz').innerHTML = h;
 }
 function initQuiz() {
+  $('#qz').addEventListener('change', ev => { if (ev.target.id === 'qz-cat') quiz.cat = ev.target.value; });
   $('#qz').addEventListener('click', ev => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (b.id === 'qz-start') { startRound(); return; }
     if (b.id === 'qz-next') { nextQuestion(); return; }
-    const q = quiz.q;
-    if (!q || q.picked != null || b.dataset.i == null) return;
+    const q = quiz.q, r = quiz.round;
+    if (!q || !r || q.picked != null || b.dataset.i == null) return;
     q.picked = +b.dataset.i;
     const z = data.quiz, ok = q.opts[q.picked] === q.a;
-    z.total++; if (ok) { z.right++; z.streak++; z.best = Math.max(z.best, z.streak); } else z.streak = 0;
+    z.total++; if (ok) { r.right++; z.right++; z.streak++; z.best = Math.max(z.best, z.streak); } else z.streak = 0;
     save(); renderQuiz(); checkBadges();
   });
 }
@@ -1942,6 +2038,7 @@ function loadPic() {
   img.onload = () => { pz.ratio = (img.naturalHeight / img.naturalWidth) || 0.66; pz.ok = true; newGame(); };
   img.onerror = () => { pz.ok = false; stopTimer(); $('#pz-board').innerHTML = ''; $('#pz-board').style.height = '0'; $('#pz-msg').textContent = 'That picture is not on the site yet.'; };
   img.src = PUZZLES[pz.pic].src;
+  $('#pz-credit').textContent = PUZZLES[pz.pic].credit || '';
 }
 function sizeBoard() {
   const b = $('#pz-board');
