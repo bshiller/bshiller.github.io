@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spurs HQ</title>
-<meta name="claude:search" content="A soccer and basketball fan clubhouse for a child: a sticker album of the Tottenham and Celtics players, trivia rounds, a penalty shootout, a guess-the-player game, a lineup builder, match predictions, picture puzzles and word searches. Correct answers earn sticker packs. Navy, white and lime with a floodlit stadium at the top; it turns green for the Celtics.">
+<meta name="claude:search" content="A soccer and basketball fan clubhouse for a child: a sticker album of the Tottenham and Celtics players, trivia rounds, a penalty shootout, a guess-the-player game, a lineup builder, match predictions, easy crosswords, picture puzzles and word searches. Correct answers earn sticker packs. Navy, white and lime with a floodlit stadium at the top; it turns green for the Celtics.">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -141,6 +141,11 @@ select,input[type=text],textarea{border:2px solid var(--line);border-radius:12px
 .wsg span{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(20px,3.600vw,34px)/1 "Saira Extra Condensed",sans-serif;border-radius:9px}.wsg .on{background:var(--go)}.wsg .fd{background:var(--grass);color:#fff}
 .wsl{align-content:start;list-style:none;padding:0;margin:0;font-weight:600;font-size:21px;display:flex;flex-wrap:wrap;gap:6px 18px}.wsl .fd{text-decoration:line-through;color:var(--soft)}
 .clue{display:flex;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:12px 18px;margin-bottom:10px;animation:cl .35s}@keyframes cl{from{transform:translateX(-30px);opacity:0}}
+.cwp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:18px}.cwp button{border:0;background:var(--tint);border-radius:20px;padding:18px;box-shadow:0 6px 0 var(--line)}.cwp svg{height:130px;width:100%;display:block;margin-bottom:12px}.cwp b{display:block;font:800 30px/1.05 "Saira Extra Condensed",Impact,sans-serif}.cwp small{font-size:16px;color:var(--soft)}
+.cw{display:grid;grid-template-columns:minmax(0,1.100fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:760px){.cw{grid-template-columns:1fr}}
+#cl .clue{animation:none}.cwg{display:grid;gap:4px;grid-auto-rows:minmax(0,1fr);margin:0 auto;width:min(100%,calc(var(--c)*72px),calc(62vh*var(--c)/var(--r)))}.cwg button{position:relative;border:2px solid var(--deep);border-radius:9px;background:#fff;padding:0;font:800 clamp(20px,4.200vw,40px)/1 "Saira Extra Condensed",Impact,sans-serif}.cwg i{position:absolute;left:4px;top:2px;font:600 13px/1 Lexend,sans-serif}.cwg .on{background:#dbe6ff}.cwg .now{background:var(--go);box-shadow:0 0 0 3px var(--deep)}.cwg .ok{background:var(--grass);border-color:#1f7a38;color:#fff}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.keys button{min-height:52px;border:0;border-radius:11px;background:var(--deep);color:#fff;font-weight:600;font-size:22px;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}.keys button:active{transform:translateY(2px)}.keys .wide{grid-column:span 3;background:var(--tint);color:var(--ink);font-size:17px}.keys button:nth-child(27){grid-column:1/span 3}.keys button:nth-child(28){grid-column:span 4;background:var(--go);color:#0b1a2e}
+.cwl{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:26px}@media(max-width:560px){.cwl{grid-template-columns:1fr}}.cwl button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;min-height:48px;font-size:18px;line-height:1.3}.cwl .on{background:var(--tint)}.cwl .fd{color:var(--soft);text-decoration:line-through}
 .src{font-size:16px;line-height:1.4}.src li{margin-bottom:9px}.src a{color:#1d4ed8}
 .ink{width:100%;min-height:90px;font-size:14px}
 </style>
@@ -272,6 +277,14 @@ const GAMES = {
   s: [['s1', '2026-12-26T15:00Z', 'Tottenham', 'Bournemouth'], ['s2', '2026-12-29T19:30Z', 'Tottenham', 'Brighton'], ['s3', '2027-01-03T16:30Z', 'Manchester City', 'Tottenham'], ['s4', '2027-01-06T19:30Z', 'Fulham', 'Tottenham'], ['s5', '2027-01-10T13:30Z', 'Mansfield Town', 'Tottenham', 'FA Cup'], ['s6', '2027-01-17T16:30Z', 'Tottenham', 'Leeds United'], ['s7', '2027-01-24T14:00Z', 'Crystal Palace', 'Tottenham'], ['s8', '2027-01-31T14:00Z', 'Tottenham', 'Sunderland'], ['s9', '2027-02-06T12:30Z', 'Ipswich Town', 'Tottenham'], ['s10', '2027-02-10T20:15Z', 'Tottenham', 'Manchester City'], ['s11', '2027-02-22T20:00Z', 'Brighton', 'Tottenham']],
   c: [['c1', '2026-12-25T19:30Z', 'Celtics', 'Miami Heat'], ['c2', '2026-12-29T01:00Z', 'Celtics', 'Cleveland Cavaliers'], ['c3', '2026-12-31T01:00Z', 'Chicago Bulls', 'Celtics'], ['c4', '2027-01-02T02:30Z', 'Utah Jazz', 'Celtics'], ['c5', '2027-01-03T03:00Z', 'Portland Trail Blazers', 'Celtics'], ['c6', '2027-01-05T02:00Z', 'Phoenix Suns', 'Celtics'], ['c7', '2027-01-08T03:00Z', 'Los Angeles Lakers', 'Celtics'], ['c8', '2027-01-10T03:30Z', 'LA Clippers', 'Celtics'], ['c9', '2027-01-12T00:30Z', 'Celtics', 'Houston Rockets'], ['c10', '2027-01-14T00:00Z', 'Celtics', 'New York Knicks'], ['c11', '2027-01-17T00:00Z', 'Celtics', 'Brooklyn Nets'], ['c12', '2027-01-18T20:00Z', 'Washington Wizards', 'Celtics'], ['c13', '2027-01-21T00:30Z', 'Celtics', 'Indiana Pacers'], ['c14', '2027-01-22T00:30Z', 'Celtics', 'Philadelphia 76ers'], ['c15', '2027-01-24T00:00Z', 'Celtics', 'Charlotte Hornets']]
 };
+// crosswords: n number, w answer, c clue, x y start square, d across or down
+const CW = [{"t":"Warm-up","W":8,"H":6,"q":[{"n":2,"w":"BALL","c":"It is round and you kick it","x":4,"y":0,"d":"a"},{"n":5,"w":"SHIRT","c":"The top part of the uniform. It has a number on the back","x":0,"y":3,"d":"a"},{"n":1,"w":"FANS","c":"The people who cheer for a team","x":0,"y":0,"d":"d"},{"n":2,"w":"BOOTS","c":"Soccer players wear these on their feet. In America we say cleats","x":4,"y":0,"d":"d"},{"n":3,"w":"LONDON","c":"The big city where Spurs play","x":6,"y":0,"d":"d"},{"n":4,"w":"WHITE","c":"The color of the Spurs home shirt","x":2,"y":1,"d":"d"}]},
+{"t":"On the pitch","W":6,"H":7,"q":[{"n":1,"w":"CORNER","c":"A kick taken next to the flag","x":0,"y":0,"d":"a"},{"n":5,"w":"HEADER","c":"When you hit the ball with your head","x":0,"y":4,"d":"a"},{"n":6,"w":"SAVE","c":"What a goalkeeper makes when he stops a shot","x":2,"y":6,"d":"a"},{"n":2,"w":"NET","c":"The back of the goal is made of this","x":3,"y":0,"d":"d"},{"n":3,"w":"REFEREE","c":"The person with the whistle","x":5,"y":0,"d":"d"},{"n":4,"w":"PASS","c":"Kick the ball to a teammate","x":2,"y":3,"d":"d"}]},
+{"t":"First names","W":8,"H":7,"q":[{"n":3,"w":"ARCHIE","c":"Number 14, ___ Gray","x":2,"y":2,"d":"a"},{"n":5,"w":"JAMES","c":"Number 10, ___ Maddison","x":0,"y":4,"d":"a"},{"n":6,"w":"MICKY","c":"The captain, ___ van de Ven","x":0,"y":6,"d":"a"},{"n":1,"w":"LUCAS","c":"Number 15, ___ Bergvall","x":4,"y":0,"d":"d"},{"n":2,"w":"PEDRO","c":"Number 23, ___ Porro","x":7,"y":1,"d":"d"},{"n":4,"w":"XAVI","c":"Number 7, ___ Simons","x":1,"y":3,"d":"d"}]},
+{"t":"The stadium","W":8,"H":7,"q":[{"n":1,"w":"GRASS","c":"The green stuff that slides away for NFL games","x":0,"y":0,"d":"a"},{"n":4,"w":"COCKEREL","c":"The bird that is the symbol of Spurs","x":0,"y":2,"d":"a"},{"n":6,"w":"SEATS","c":"There are 62,850 of these for the fans","x":0,"y":5,"d":"a"},{"n":2,"w":"ROOF","c":"The golden bird stands on top of this","x":1,"y":0,"d":"d"},{"n":3,"w":"GOLDEN","c":"The color of the giant bird up high","x":7,"y":0,"d":"d"},{"n":5,"w":"KARTS","c":"You can race go-___ under the South Stand","x":3,"y":2,"d":"d"}]},
+{"t":"Around the world","W":8,"H":8,"q":[{"n":3,"w":"EGYPT","c":"Omar Marmoush's country. It has pyramids!","x":3,"y":1,"d":"a"},{"n":6,"w":"SPAIN","c":"Pedro Porro's country","x":0,"y":4,"d":"a"},{"n":1,"w":"WALES","c":"Ben Davies's country","x":0,"y":0,"d":"d"},{"n":2,"w":"ITALY","c":"Sandro Tonali's country","x":7,"y":0,"d":"d"},{"n":4,"w":"GHANA","c":"Mohammed Kudus's country","x":4,"y":1,"d":"d"},{"n":5,"w":"BRAZIL","c":"Richarlison's country","x":2,"y":2,"d":"d"}]},
+{"t":"Spurs history","W":8,"H":8,"q":[{"n":4,"w":"EUROPA","c":"The trophy Spurs won in 2025: the ___ League","x":2,"y":1,"d":"a"},{"n":6,"w":"DARE","c":"The motto: To ___ is to do","x":2,"y":5,"d":"a"},{"n":7,"w":"ARSENAL","c":"The biggest rival of Spurs","x":0,"y":7,"d":"a"},{"n":1,"w":"CUP","c":"Spurs have won the FA ___ eight times","x":3,"y":0,"d":"d"},{"n":2,"w":"DOUBLE","c":"Winning the league and the FA Cup in one year is called the ___","x":5,"y":0,"d":"d"},{"n":3,"w":"HARRY","c":"The knight Spurs are named after: ___ Hotspur","x":7,"y":0,"d":"d"},{"n":5,"w":"KANE","c":"Harry ___ scored 280 goals for Spurs","x":3,"y":4,"d":"d"}]},
+{"t":"Last names","W":9,"H":9,"q":[{"n":3,"w":"PORRO","c":"Number 23, Pedro ___","x":3,"y":1,"d":"a"},{"n":6,"w":"MADDISON","c":"Number 10, James ___","x":0,"y":5,"d":"a"},{"n":8,"w":"SOLANKE","c":"Number 19, Dominic ___","x":2,"y":7,"d":"a"},{"n":1,"w":"TONALI","c":"Number 16, Sandro ___","x":4,"y":0,"d":"d"},{"n":2,"w":"GRAY","c":"Number 14, Archie ___","x":6,"y":0,"d":"d"},{"n":4,"w":"SIMONS","c":"Number 7, Xavi ___","x":0,"y":3,"d":"d"},{"n":5,"w":"KUDUS","c":"Number 20, Mohammed ___","x":2,"y":3,"d":"d"},{"n":7,"w":"TEL","c":"Number 11, Mathys ___","x":8,"y":6,"d":"d"}]}];
 
 </script>
 <script>
@@ -292,7 +305,7 @@ const age = p => { const b = bday(p), n = new Date(); return n.getFullYear() - b
 
 // ---------- saved progress ----------
 const KEY = 'spurshq.v1';
-const fresh = () => ({ name: '', team: 's', stars: 0, packs: 0, got: {}, gold: {}, badges: {}, right: 0, xi: { f: '4-3-3', s: {} }, five: {}, fans: [], pred: {}, res: {}, spot: 0, snd: true, best: 0, wins: 0, solved: 0 });
+const fresh = () => ({ name: '', team: 's', stars: 0, packs: 0, got: {}, gold: {}, badges: {}, right: 0, xi: { f: '4-3-3', s: {} }, five: {}, fans: [], pred: {}, res: {}, cw: {}, snd: true, best: 0, wins: 0, solved: 0 });
 let S = fresh();
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage off */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ } };
@@ -350,24 +363,10 @@ const art = {
   guess: () => `<rect width="320" height="200" fill="#0b7480"/><g opacity=".95" transform="translate(98 26) scale(1.030)"><path d="M38 6Q60 20 82 6L112 22 120 54 98 60 97 122Q60 129 23 122L22 60 0 54 8 22Z" fill="#083f47"/><text x="60" y="100" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="80" fill="#fff">?</text></g><circle cx="246" cy="76" r="38" fill="#bff3f7" fill-opacity=".5" stroke="#fff" stroke-width="9"/><path d="M272 104 302 140" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`,
   xi: t => t === 'c' ? `<rect width="320" height="200" fill="#c98d4b"/><path d="M110 200V90H210V200" fill="#00834a" stroke="#fff" stroke-width="4"/><path d="M110 90A50 50 0 0 1 210 90M30 200V130A130 122 0 0 1 290 130V200" fill="none" stroke="#fff" stroke-width="4"/>${[[60, 60, 0], [230, 50, 3], [130, 14, 4], [66, 128, 6], [196, 122, 15]].map(a => shirt(CELTICS[a[2]], a[0], a[1], .42)).join('')}` : `<rect width="320" height="200" fill="#2e9e4c"/>${[0, 2, 4, 6].map(i => `<rect x="${i * 44}" width="44" height="200" fill="#38b058"/>`).join('')}<path d="M160 0V200M20 40H70V160H20" stroke="#fff" stroke-width="3" fill="none"/><circle cx="160" cy="100" r="38" fill="none" stroke="#fff" stroke-width="3"/>${[[14, 74, 23], [70, 20, 0], [66, 120, 25], [136, 74, 11], [206, 24, 4], [210, 124, 8], [262, 74, 15]].map(a => shirt(SPURS[a[2]], a[0], a[1], .42)).join('')}`,
   match: () => `<rect width="320" height="200" fill="#c84c20"/><rect x="46" y="38" width="228" height="112" rx="12" fill="#0b1636" stroke="#fff" stroke-width="6"/><text x="106" y="122" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="88" fill="#c8f230">3</text><text x="214" y="122" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="88" fill="#c8f230">1</text><path d="M148 94H172" stroke="#fff" stroke-width="7"/><path d="M90 150V200M230 150V200" stroke="#7a2a0c" stroke-width="12"/>`,
-  spot: () => `<rect width="320" height="200" fill="#2e9e4c"/><path d="M0 60H320" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M178 122 Q220 40 292 46" stroke="#c8f230" stroke-width="7" stroke-dasharray="3 14" stroke-linecap="round" fill="none"/>${ball(290, 46, 14)}<svg x="60" y="6" width="150" height="190" viewBox="-75 -150 150 190">${dude('nose')}</svg>`,
-  puzzle: t => `<svg width="320" height="200" viewBox="140 60 920 575" preserveAspectRatio="xMidYMid slice">${t === 'c' ? court() : stadium('p')}</svg><path d="M107 0V200M213 0V200M0 100H320" stroke="#fff" stroke-width="5"/><rect x="215.500" y="102.500" width="105" height="98" fill="var(--deep)"/>`
+  cross: () => `<rect width="320" height="200" fill="#2e9e4c"/>${[['S', 0, 0], ['P', 1, 0], ['U', 2, 0], ['R', 3, 0], ['S', 4, 0], ['A', 1, 1], ['S', 1, 2], ['S', 1, 3], ['A', 4, 1], ['V', 4, 2], ['E', 4, 3]].map(([c, x, y]) => `<rect x="${52 + x * 44}" y="${14 + y * 44}" width="41" height="41" rx="6" fill="${y ? '#fff' : '#c8f230'}"/><text x="${72.5 + x * 44}" y="${46 + y * 44}" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="800" font-size="34" fill="#0d1c4a">${c}</text>`).join('')}`,
+  puzzle: t => `${t === 'c' ? `<svg width="320" height="200" viewBox="140 60 920 575" preserveAspectRatio="xMidYMid slice">${court()}</svg>` : '<image href="stadium.jpg" y="-80" width="320" height="320"/>'}<path d="M107 0V200M213 0V200M0 100H320" stroke="#fff" stroke-width="5"/><rect x="215.500" y="102.500" width="105" height="98" fill="var(--deep)"/>`
 };
 const tile = (h, x = '') => `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" ${x}>${h}</svg>`;
-
-// a cartoon opponent who gives away his next move
-const ACTS = { nose: 'scratches his nose', socks: 'pulls up his socks', hand: 'puts his hand up', hop: 'does a little hop', look: 'looks over at the flag' };
-function dude(a = '') {
-  const skin = '#c98a5b', kit = '#ef6a3a', bend = a === 'socks' ? 'rotate(48 0 -52)' : '', up = a === 'hop' ? 'translate(0 -26)' : '';
-  const T = (t, h, k = '') => `<g class="mv ${k}" style="transform-box:view-box" transform="${t}">${h}</g>`;
-  const eye = a === 'look' ? 5 : 0;
-  return `<ellipse cx="0" cy="33" rx="${a === 'hop' ? 22 : 34}" ry="6" fill="#000" opacity=".25"/><g transform="${up}">
-  <path d="M-11-34-15 14M11-34 15 14" stroke="${skin}" stroke-width="13" stroke-linecap="round"/><path d="M-13-8-15 18M13-8 15 18" stroke="#fff" stroke-width="15"/><path d="M-26 27Q-24 17-9 17V29H-26ZM26 27Q24 17 9 17V29H26Z" fill="#16204a"/><path d="M-24-52H24L25-22H3L0-32-3-22H-25Z" fill="#16204a"/>
-  <g transform="${bend}">${a === 'hand' ? `<path d="M-22-92-44-140" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>` : a === 'socks' ? `<path d="M-20-90-6-32" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>` : `<path d="M-23-92-38-52" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>`}
-  <path d="M-29-94Q0-108 29-94L25-50H-25Z" fill="${kit}"/><path d="M10-101 29-94 25-50H8Z" fill="#c84c20"/>
-  <circle cx="${eye}" cy="-122" r="23" fill="${skin}"/><path d="M${eye - 24}-124Q${eye - 22}-150 ${eye}-149 ${eye + 23}-149 ${eye + 24}-124 ${eye + 8}-136 ${eye - 24}-124Z" fill="#3a2212"/><circle cx="${eye * 2.600 - 8}" cy="-121" r="3.200" fill="#111"/><circle cx="${eye * 2.600 + 8}" cy="-121" r="3.200" fill="#111"/><circle cx="${eye * 2.600}" cy="-113" r="4" fill="#b87447"/><path d="M${eye * 2 - 6}-106Q${eye * 2}-102 ${eye * 2 + 6}-106" stroke="#111" stroke-width="2.200" fill="none"/>
-  ${a === 'nose' ? `<path d="M23-92 40-84 7-113" stroke="${skin}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` : a === 'socks' ? `<path d="M20-90 26-34" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>` : `<path d="M23-92 38-52" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>`}</g></g>`;
-}
 
 // ---------- overlay, toast, stars ----------
 let onClose;
@@ -382,7 +381,7 @@ const BADGES = [
   ['first', 'First sticker', 'Open a pack', 'P'], ['ten', 'Collector', 'Get 10 stickers', '10'], ['sfull', 'Full squad', 'Every Spurs sticker', '30'], ['cfull', 'Green machine', 'Every Celtics sticker', '17'],
   ['right25', 'Clever cockerel', '25 right answers', '25'], ['right100', 'Professor', '100 right answers', '100'], ['perfect', 'Perfect ten', '10 out of 10 in trivia', '10'], ['pens', 'Penalty hero', 'Win a shootout', 'W'],
   ['clean', 'Safe hands', 'Save 3 in one shootout', '3'], ['buzz', 'Buzzer beater', 'Score 15 at the hoop', '15'], ['sherlock', 'Detective', 'Guess with one clue', '1'], ['coach', 'The boss', 'Fill your team', 'XI'],
-  ['oracle', 'Fortune teller', 'Predict an exact score', '='], ['spot4', 'Pattern master', 'Beat all 4 levels', '4'], ['jig', 'Puzzler', 'Finish 3 puzzles', '3']];
+  ['oracle', 'Fortune teller', 'Predict an exact score', '='], ['cross', 'Word wizard', 'Finish 3 crosswords', 'Aa'], ['jig', 'Puzzler', 'Finish 3 puzzles', '3']];
 function badge(id) { if (S.badges[id]) return; S.badges[id] = 1; save(); const b = BADGES.find(x => x[0] === id); toast(`New badge: ${b[1]}!`); snd.goal(); star(2); }
 const badgeArt = b => `<svg viewBox="0 0 100 100"><path d="M30 62 20 98 36 90 46 100 50 70ZM70 62 80 98 64 90 54 100 50 70Z" fill="var(--deep2)"/><path d="M50 2 63 11 79 11 84 26 96 37 90 52 92 68 77 74 66 86 50 81 34 86 23 74 8 68 10 52 4 37 16 26 21 11 37 11Z" fill="var(--go)"/><circle cx="50" cy="44" r="29" fill="var(--deep)"/><text x="50" y="57" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="36" fill="#fff">${b[3]}</text></svg>`;
 function right() { S.right++; save(); if (S.right >= 25) badge('right25'); if (S.right >= 100) badge('right100'); star(1); }
@@ -457,7 +456,7 @@ const alive = v => cur === v.id && gen === v.g;
 const P = {};
 P.home = () => {
   const t = S.team, R = roster(t), n = R.filter(p => S.got[p.id]).length, g = nextGame(t);
-  const G = [['trivia', 'Trivia', '10 questions, 10 stars', art.trivia()], t === 'c' ? ['buzzer', 'Buzzer beater', 'Answer, aim, shoot', art.buzz()] : ['shootout', 'Penalty shootout', 'Answer to take your shot', art.shoot()], ['guess', 'Guess the player', 'Fewer clues, more stars', art.guess()], ['lineup', t === 'c' ? 'Starting five' : 'Pick your XI', 'You are the coach', art.xi(t)], ['matchday', 'Match day', 'Predict the score', art.match()], ['spotter', 'Pattern spotter', 'Watch his secret move', art.spot()], ['puzzles', 'Puzzles', 'Pictures and word search', art.puzzle(t)]];
+  const G = [['trivia', 'Trivia', '10 questions, 10 stars', art.trivia()], t === 'c' ? ['buzzer', 'Buzzer beater', 'Answer, aim, shoot', art.buzz()] : ['shootout', 'Penalty shootout', 'Answer to take your shot', art.shoot()], ['guess', 'Guess the player', 'Fewer clues, more stars', art.guess()], ['lineup', t === 'c' ? 'Starting five' : 'Pick your XI', 'You are the coach', art.xi(t)], ['matchday', 'Match day', 'Predict the score', art.match()], ['crosswords', 'Spurs crosswords', 'Easy clues, big squares', art.cross()], ['puzzles', 'Puzzles', 'Pictures and word search', art.puzzle(t)]];
   view.innerHTML = `<section class="hero"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t === 'c' ? court() : stadium()}</svg><div class="in"><h1>${S.name ? esc(S.name) + (/s$/i.test(S.name) ? '’' : '’s') + '<br>' : ''}${t === 'c' ? 'Celtics HQ' : 'Spurs HQ'}</h1>${g ? `<button class="ticket" id="tk"><small>Next ${t === 'c' ? 'game' : 'match'}</small><b>${esc(g[2])} v ${esc(g[3])}</b><small>${when(g)}</small><em>${countdown(g)}</em></button>` : ''}</div></section>
   <div class="wrap"><div class="games"><button class="big" data-go="album">${tile(art.album(t))}<span><b>Sticker album</b><small>${n} of ${R.length} stickers</small><div class="bar"><i style="width:${n / R.length * 100}%"></i></div></span></button>${G.slice(0, 6).map(x => `<button data-go="${x[0]}">${tile(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}<button class="big" data-go="puzzles" style="grid-column:1/-1">${tile(G[6][3])}<span><b>Puzzles</b><small>Swap the pieces to fix the picture, or hunt for hidden players</small></span></button></div>
   <h2 style="margin-top:44px">Your badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${S.badges[b[0]] ? '' : 'no'}">${badgeArt(b)}<b>${b[1]}</b>${b[2]}</div>`).join('')}</div>
@@ -605,48 +604,63 @@ P.matchday = () => {
   $$('select[data-g]').forEach(b => b.onchange = () => { get(b.dataset).sc = b.value; redo(); }); $$('[data-w]').forEach(b => b.onclick = () => { get(b.dataset).w = b.dataset.w; redo(); });
 };
 
-// pattern spotter
-const SPOTS = { left: [150, 210, 'Left wing'], right: [850, 210, 'Right wing'], shoot: [500, 92, 'Shot'], back: [500, 520, 'Pass back'] };
-P.spotter = () => {
-  const L = [['Two secret moves', 2, 0], ['Three secret moves', 3, 0], ['Four secret moves', 4, 0], ['Sneaky! He does two moves, but only one is the real clue', 3, 1]];
-  view.innerHTML = `<div class="wrap"><h2>Pattern spotter</h2><p>This player always gives away what he will do next. Watch him, find the pattern, then beat him!</p><svg viewBox="0 0 800 270" style="width:100%;display:block;border-radius:20px;margin:16px 0 22px" aria-hidden="true"><rect width="800" height="270" fill="#2e9e4c"/>${[0, 2, 4, 6].map(i => `<rect x="${i * 114}" width="114" height="270" fill="#38b058"/>`).join('')}${['look', 'nose', 'hand', 'socks', 'hop'].map((a, i) => `<g transform="translate(${88 + i * 156} 208) scale(1.120)">${dude(a)}</g>`).join('')}</svg><div class="opts">${L.map((l, i) => `<button data-l="${i}" ${i > S.spot ? 'disabled style="opacity:.45"' : ''}>Level ${i + 1}<br><span style="font-weight:400;font-size:17px">${i > S.spot ? 'Beat the level before to unlock' : l[0]}</span></button>`).join('')}</div></div>`;
-  $$('[data-l]').forEach(b => b.onclick = () => play(+b.dataset.l));
-  function play(lv) {
-    const v = { id: cur, g: ++gen }, [, n, fake] = L[lv], acts = shuf(Object.keys(ACTS)), use = acts.slice(0, n), decoy = acts.slice(n), dest = shuf(Object.keys(SPOTS)), map = Object.fromEntries(use.map((a, i) => [a, dest[i]])), real = rnd(2);
-    const seq = a => { if (!fake) return [a]; const f = pick(use.filter(x => x !== a).concat(decoy)); return real ? [f, a] : [a, f]; };
-    const field = h => `<div class="wrap"><div class="msg">${h}</div><svg class="goal" viewBox="0 0 1000 600"><rect width="1000" height="600" fill="#2e9e4c"/>${[0, 2, 4, 6, 8].map(i => `<rect y="${i * 67}" width="1000" height="67" fill="#38b058"/>`).join('')}<g fill="none" stroke="#fff" stroke-width="6"><path d="M0 40H1000M290 40V190H710V40"/><path d="M400 40V8H600V40" stroke-width="9"/><path d="M380 600A130 130 0 0 1 620 600"/></g><path d="M22 40V-6M978 40V-6" stroke="#ffd23f" stroke-width="7"/><path d="M978 2 946 14 978 24ZM22 2 54 14 22 24Z" fill="#ef6a3a"/><g id="zs"></g><g transform="translate(500 380) scale(1.450)" id="du">${dude()}</g><g id="bl" class="mv">${ball(556, 436, 21)}</g></svg><div class="mid" id="ct" style="margin-top:18px;min-height:64px"></div></div>`;
-    async function perform(a) { for (const s of seq(a)) { $('#du').innerHTML = dude(s); snd.pop(); await wait(1050); if (!alive(v)) return false; $('#du').innerHTML = dude(); await wait(280); if (!alive(v)) return false; } return true; }
-    const kick = d => { snd.kick(); $('#bl').style.transform = `translate(${SPOTS[d][0] - 556}px,${SPOTS[d][1] - 436}px)`; };
-    async function watch() {
-      const order = shuf([...use, ...use, ...(fake ? use : [])]); view.innerHTML = field('Watch closely…');
-      for (const a of order) { $('#bl').style.transform = ''; await wait(600); if (!alive(v)) return; if (!await perform(a)) return; kick(map[a]); $('.msg').textContent = SPOTS[map[a]][2] + '!'; await wait(1250); if (!alive(v)) return; $('.msg').textContent = 'Watch closely…'; }
-      $('#bl').style.transform = ''; $('.msg').textContent = 'Did you spot the pattern?'; $('#ct').innerHTML = '<div class="row"><button class="btn quiet" id="ag">Watch again</button><button class="btn go" id="rd">I’ve got it!</button></div>'; $('#ag').onclick = watch; $('#rd').onclick = quiz;
-    }
-    async function quiz() {
-      let ok = 0; let last;
-      for (let i = 0; i < 5; i++) {
-        view.innerHTML = field(`Play ${i + 1} of 5. Here he comes…`); let a = pick(use); if (a === last) a = pick(use); last = a; await wait(500); if (!alive(v)) return; if (!await perform(a)) return;
-        $('.msg').textContent = 'Where will the ball go? Tap it!'; $('#zs').innerHTML = Object.entries(SPOTS).filter(([k]) => Object.values(map).includes(k)).map(([k, s]) => `<g class="zn" data-z="${k}" style="cursor:pointer"><rect class="zone" style="fill:#0d1c4a;fill-opacity:.6" x="${s[0] - 115}" y="${s[1] - 52}" width="230" height="104" rx="16"/><text x="${s[0]}" y="${s[1] + 13}" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="800" font-size="40" fill="#fff" pointer-events="none">${s[2]}</text></g>`).join('');
-        const g = await new Promise(r => $$('.zn').forEach(e => e.onclick = () => r(e.dataset.z))); if (!alive(v)) return; $('#zs').innerHTML = ''; kick(map[a]); await wait(500);
-        if (g === map[a]) { ok++; right(); snd.ok(); $('.msg').textContent = 'You read his mind!'; } else { snd.no(); $('.msg').textContent = `Tricked! It was: ${SPOTS[map[a]][2].toLowerCase()}.`; } await wait(1500); if (!alive(v)) return;
-      }
-      const won = ok >= 4; if (won) { if (S.spot < lv + 1) S.spot = lv + 1; save(); snd.goal(); if (lv === 3) badge('spot4'); }
-      view.innerHTML = `<div class="wrap"><div class="mid"><h2 style="font-size:70px">${ok} out of 5</h2><p>${won ? 'You cracked his secret! The coach wants you on the bench.' : 'You need 4 to win. Watch him one more time.'}</p></div><h3>His secret</h3>${use.map(a => `<div class="clue"><svg viewBox="-75 -155 150 195" width="80" height="104">${dude(a)}</svg><span>When he ${ACTS[a]}${fake ? (real ? ' second' : ' first') : ''}: <b>${SPOTS[map[a]][2].toLowerCase()}</b></span></div>`).join('')}<div class="row" style="justify-content:center;margin-top:20px"><button class="btn go" id="nx">${won && lv < 3 ? 'Next level' : 'Play again'}</button></div></div>`; $('#nx').onclick = () => play(won && lv < 3 ? lv + 1 : lv);
-    }
-    watch();
-  }
+// crosswords: letters are kept in S.cw by title, so progress survives a reload
+const cwSt = p => (S.cw[p.t] = S.cw[p.t] || { l: {}, ok: {} });
+const cwKey = (w, i) => (w.x + (w.d === 'a' ? i : 0)) + ',' + (w.y + (w.d === 'd' ? i : 0));
+const cwId = w => w.n + w.d;
+P.crosswords = v => {
+  view.innerHTML = `<div class="wrap"><h2>Spurs crosswords</h2><p>Tap one to start. Stuck on a player? His number in the sticker album will help you.</p><div class="cwp">${CW.map((p, i) => { const n = Object.keys((S.cw[p.t] || { ok: {} }).ok).length; return `<button data-n="${i}"><svg viewBox="-.2 -.2 ${p.W + .4} ${p.H + .4}" aria-hidden="true">${[...new Set(p.q.flatMap(w => [...w.w].map((_, k) => cwKey(w, k))))].map(k => { const [x, y] = k.split(','); return `<rect x="${+x + .05}" y="${+y + .05}" width=".9" height=".9" rx=".14" fill="${n === p.q.length ? '#2e9e4c' : 'var(--deep)'}"/>`; }).join('')}</svg><b>${esc(p.t)}</b><small>${n === p.q.length ? 'Finished!' : `${n} of ${p.q.length} words`}</small></button>`; }).join('')}</div></div>`;
+  $$('[data-n]').forEach(b => b.onclick = () => cross(+b.dataset.n, v));
 };
+function cross(i, v) {
+  const p = CW[i], st = cwSt(p), cell = {}, tag = {}; let cur1 = p.q.find(w => !st.ok[cwId(w)]) || p.q[0], pos = 0;
+  p.q.forEach(w => { tag[cwKey(w, 0)] = w.n; [...w.w].forEach((c, k) => { (cell[cwKey(w, k)] = cell[cwKey(w, k)] || []).push([w, k]); }); });
+  const fixed = k => cell[k].some(([w]) => st.ok[cwId(w)]), done = () => p.q.every(w => st.ok[cwId(w)]);
+  const gap = (w, from = 0) => { for (let k = from; k < w.w.length; k++) if (!st.l[cwKey(w, k)]) return k; for (let k = 0; k < from; k++) if (!st.l[cwKey(w, k)]) return k; return Math.min(from, w.w.length - 1); };
+  const clue = w => w.c.replace('___', '_____'), aloud = w => `${w.c.replace('___', 'blank')}. ${w.w.length} letters.`; pos = gap(cur1);
+  view.innerHTML = `<div class="wrap"><div class="head" style="margin-bottom:12px"><h2>${esc(p.t)}</h2><button class="btn quiet" data-go="crosswords">All crosswords</button></div><div class="cw"><div><div class="cwg" style="grid-template-columns:repeat(${p.W},1fr);aspect-ratio:${p.W}/${p.H};--c:${p.W};--r:${p.H}">${Array.from({ length: p.W * p.H }, (_, n) => { const k = n % p.W + ',' + Math.floor(n / p.W); return cell[k] ? `<button data-k="${k}">${tag[k] ? `<i>${tag[k]}</i>` : ''}<span></span></button>` : '<b></b>'; }).join('')}</div></div><div><div id="cl"></div><div class="keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-c="${c}">${c}</button>`).join('')}<button data-c="del" class="wide" aria-label="Rub out">Rub out</button><button data-c="help" class="wide">Help me</button></div></div></div><div class="cwl">${['a', 'd'].map(d => `<div><h3>${d === 'a' ? 'Across' : 'Down'}</h3>${p.q.filter(w => w.d === d).map(w => `<button data-w="${cwId(w)}"><b>${w.n}</b> <span>${esc(clue(w))} (${w.w.length})</span></button>`).join('')}</div>`).join('')}</div></div>`;
+  const paint = () => {
+    const on = new Set([...cur1.w].map((_, k) => cwKey(cur1, k)));
+    $$('[data-k]', view).forEach(b => { const k = b.dataset.k; $('span', b).textContent = st.l[k] || ''; b.className = fixed(k) ? 'ok' : cwKey(cur1, pos) === k ? 'now' : on.has(k) ? 'on' : ''; b.setAttribute('aria-label', `Square${st.l[k] ? ', ' + st.l[k] : ', empty'}`); });
+    $$('[data-w]', view).forEach(b => { b.classList.toggle('fd', !!st.ok[b.dataset.w]); b.classList.toggle('on', b.dataset.w === cwId(cur1)); });
+    $('#cl').innerHTML = `<div class="clue">${sayBtn(aloud(cur1))}<span><b>${cur1.n} ${cur1.d === 'a' ? 'across' : 'down'}</b><br>${esc(clue(cur1))} (${cur1.w.length} letters)</span></div>`;
+  };
+  const go1 = (w, k) => { cur1 = w; pos = k === undefined ? gap(w) : k; paint(); };
+  const check = () => {
+    let hit = 0; for (const w of p.q) if (!st.ok[cwId(w)] && [...w.w].every((c, k) => st.l[cwKey(w, k)] === c)) { st.ok[cwId(w)] = 1; hit++; right(); }
+    save();
+    if (done()) { paint(); snd.goal(); star(3); if (CW.filter(x => S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)])).length >= 3) badge('cross'); const nx = CW.findIndex(x => !(S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)]))); sheet(`<div class="mid"><h2>Crossword finished!</h2><p>You found all ${p.q.length} words. Three bonus stars for you!</p><div class="row">${nx >= 0 ? '<button class="btn go" id="nxc">Next crossword</button>' : ''}<button class="btn" id="bkc">All crosswords</button></div></div>`); if ($('#nxc')) $('#nxc').onclick = () => { shut(); cross(nx, v); scrollTo(0, 0); }; $('#bkc').onclick = () => { shut(); go('crosswords'); }; return true; }
+    if (hit) { snd.ok(); go1(p.q.find(w => !st.ok[cwId(w)])); return true; }
+    return false;
+  };
+  const type = c => {
+    if (done()) return; const k = cwKey(cur1, pos);
+    if (c === 'del') { if (st.l[k] && !fixed(k)) delete st.l[k]; else { let q = pos - 1; while (q >= 0 && fixed(cwKey(cur1, q))) q--; if (q >= 0) { pos = q; delete st.l[cwKey(cur1, q)]; } } save(); paint(); return; }
+    if (c === 'help') { let q = [...cur1.w].findIndex((x, n) => st.l[cwKey(cur1, n)] !== x); if (q < 0) return; st.l[cwKey(cur1, q)] = cur1.w[q]; pos = q; }
+    else { if (fixed(k)) { let q = pos; while (q < cur1.w.length && fixed(cwKey(cur1, q))) q++; if (q >= cur1.w.length) return; pos = q; } st.l[cwKey(cur1, pos)] = c; }
+    snd.pop(); if (check()) return;
+    const full = [...cur1.w].every((_, n) => st.l[cwKey(cur1, n)]);
+    if (full) { const bad = [...cur1.w].findIndex((x, n) => st.l[cwKey(cur1, n)] !== x); pos = bad; paint(); snd.no(); toast('Nearly! One of those letters is wrong.'); return; }
+    pos = gap(cur1, Math.min(pos + 1, cur1.w.length - 1)); paint();
+  };
+  $$('[data-k]', view).forEach(b => b.onclick = () => { const h = cell[b.dataset.k], same = h.findIndex(([w, k]) => w === cur1 && k === pos), t = same >= 0 && h.length > 1 ? h[1 - same] : h.find(([w]) => w === cur1) || h.find(([w]) => !st.ok[cwId(w)]) || h[0]; go1(t[0], t[1]); });
+  $$('[data-w]', view).forEach(b => b.onclick = () => { go1(p.q.find(w => cwId(w) === b.dataset.w)); $('.cwg').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $$('[data-c]', view).forEach(b => b.onclick = () => type(b.dataset.c));
+  cwKeys = e => { if (e.metaKey || e.ctrlKey || e.altKey || over.innerHTML) return; if (/^[a-z]$/i.test(e.key)) type(e.key.toUpperCase()); else if (e.key === 'Backspace') { e.preventDefault(); type('del'); } };
+  paint();
+}
+let cwKeys = null; document.addEventListener('keydown', e => { if (cwKeys && $('.cwg')) cwKeys(e); });
 
 // puzzles
 let own = null, picN = 0, size = 3; try { own = localStorage.getItem(KEY + '.pic'); } catch (e) { }
 const enc = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 const PICS = [
-  ['Match night', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="250 0 700 700">${stadium('z')}${ball(600, 610, 52)}</svg>`],
-  ['Spurs shirts', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 540 540"><rect width="540" height="540" fill="#1b3380"/>${[37, 10, 14, 7, 31, 23, 9, 8, 20].map((n, i) => `<rect x="${i % 3 * 180}" y="${Math.floor(i / 3) * 180}" width="180" height="180" fill="${['#2b62d9', '#7a4fd0', '#0f9aa8', '#ef6a3a', '#1b3380', '#2e9e4c', '#c84c20', '#5b34ab', '#1d49ab'][i]}"/>` + shirt(byId['s' + n], i % 3 * 180 + 22, Math.floor(i / 3) * 180 + 18, 1.140)).join('')}</svg>`],
+  ['Tottenham Hotspur Stadium', 'stadium.jpg'],
+  ['Spurs player', 'player.jpg'],
   ['Celtics court', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="280 0 700 700">${court()}</svg>`],
   ['Celtics jerseys', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 540 540">${[0, 9, 13, 88, 11, 4, 28, 30, 45].map((n, i) => `<rect x="${i % 3 * 180}" y="${Math.floor(i / 3) * 180}" width="180" height="180" fill="${['#ffb84a', '#d9f5e5', '#8a5a33', '#06301f', '#ef7d28', '#7fd6a0', '#c98d4b', '#f2e6c8', '#0a4a2e'][i]}"/>` + shirt(byId['c' + n], i % 3 * 180 + 22, Math.floor(i / 3) * 180 + 18, 1.140)).join('')}</svg>`]];
 P.puzzles = () => {
-  const src = i => i === 4 ? own : enc(PICS[i][1]());
+  const src = i => i === 4 ? own : typeof PICS[i][1] === 'string' ? PICS[i][1] : enc(PICS[i][1]());
   view.innerHTML = `<div class="wrap"><h2>Picture puzzle</h2><p>Pick a picture. You can use your own photo too, and it never leaves this iPad.</p><div class="pics">${PICS.map((p, i) => `<button data-i="${i}" aria-label="${p[0]}" aria-pressed="${i === picN}"></button>`).join('')}${own ? `<button data-i="4" aria-label="My photo" aria-pressed="${picN === 4}"></button>` : ''}<button id="up">Use my photo</button><input type="file" id="fl" accept="image/*" hidden></div><div class="row" style="margin:10px 0 40px">${[[3, 'Easy, 9 pieces'], [4, 'Medium, 16'], [5, 'Hard, 25'], [7, 'Expert, 49']].map(s => `<button class="btn ${size === s[0] ? '' : 'quiet'}" data-s="${s[0]}">${s[1]}</button>`).join('')}<button class="btn go" id="st">Start</button></div>
   <h2>Word search</h2><p>Seven ${S.team === 'c' ? 'Celtics' : 'Spurs'} players are hiding. Slide your finger along a name to catch it.</p><button class="btn go" id="ws">Find them</button></div>`;
   $$('.pics [data-i]').forEach(b => { b.style.backgroundImage = `url("${src(+b.dataset.i)}")`; b.onclick = () => { picN = +b.dataset.i; const x = $('.pics').scrollLeft; P.puzzles(); $('.pics').scrollLeft = x; }; }); $$('[data-s]').forEach(b => b.onclick = () => { size = +b.dataset.s; const x = $('.pics').scrollLeft; P.puzzles(); $('.pics').scrollLeft = x; });
@@ -690,6 +704,7 @@ P.grownups = () => {
     <h3>Backup</h3><p>Copy this code somewhere safe. Paste a code here and tap Restore to bring progress back or move it to another device.</p><textarea class="ink" id="bk" aria-label="Backup code">${esc(btoa(unescape(encodeURIComponent(JSON.stringify(S)))))}</textarea><div class="row" style="margin:8px 0 24px"><button class="btn quiet" id="cp">Copy</button><button class="btn quiet" id="rs">Restore</button><button class="btn quiet" id="rz">Erase everything</button></div>
     <h3>Where the facts come from</h3><p>Rosters and shirt numbers: ${link('squad')}, ${link('realgm')} and ${link('croster')}. Player facts: each player's Wikipedia page, linked below. Rosters checked December 24, 2026.</p>
     <h3 style="margin-top:22px">Trivia answers</h3><ol>${[...QS, ...QC].map(q => `<li>${esc(q[0])} <b>${esc(q[1])}.</b> ${esc(q[5])} ${link(q[6])}</li>`).join('')}</ol>
+    <h3>Crossword answers</h3><ol>${CW.map(p => `<li><b>${esc(p.t)}:</b> ${p.q.map(w => `${w.n} ${w.d === 'a' ? 'across' : 'down'} ${w.w}`).join(', ')}</li>`).join('')}</ol>
     <h3>Players</h3><ul>${ALL.map(p => `<li><b>${p.n} ${esc(p.name)}</b>, ${posName(p).toLowerCase()}, born ${bday(p).txt}. ${esc(p.facts.join(' '))} <a href="${p.wiki}" target="_blank" rel="noopener">Wikipedia</a></li>`).join('')}</ul></div>`;
     scrollTo(0, 0);
     $('#nmf').onsubmit = e => { e.preventDefault(); S.name = $('#nm').value.trim(); save(); toast('Saved'); };
@@ -701,7 +716,7 @@ P.grownups = () => {
 
 // ---------- getting around ----------
 let cur = 'home', gen = 0;
-function route() { const id = location.hash.slice(1); cur = P[id] ? id : 'home'; gen++; if ('speechSynthesis' in window) speechSynthesis.cancel(); bar(); document.body.classList.toggle('night', ['trivia', 'shootout', 'buzzer', 'guess', 'spotter'].includes(cur)); scrollTo(0, 0); P[cur]({ id: cur, g: gen }); }
+function route() { const id = location.hash.slice(1); cur = P[id] ? id : 'home'; gen++; if ('speechSynthesis' in window) speechSynthesis.cancel(); bar(); document.body.classList.toggle('night', ['trivia', 'shootout', 'buzzer', 'guess'].includes(cur)); scrollTo(0, 0); P[cur]({ id: cur, g: gen }); }
 function go(id) { if (location.hash.slice(1) === id || (id === 'home' && !location.hash)) route(); else location.hash = id; }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
