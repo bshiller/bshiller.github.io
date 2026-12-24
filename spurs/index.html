@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spurs HQ</title>
-<meta name="claude:search" content="A soccer and basketball fan clubhouse for a child: a sticker album of the Tottenham and Celtics players, trivia rounds, a penalty shootout, a guess-the-player game, a lineup builder, match predictions, easy crosswords, picture puzzles and word searches. Correct answers earn sticker packs. Navy, white and lime with a floodlit stadium at the top; it turns green for the Celtics.">
+<meta name="claude:search" content="A soccer and basketball fan clubhouse for a child: a sticker album of the Tottenham and Celtics players, trivia rounds, a penalty shootout, a guess-the-player game, a lineup builder, match predictions, easy crosswords, picture puzzles and word searches. Doing well in the games wins sticker packs. Navy, white and lime with a floodlit stadium at the top; it turns green for the Celtics.">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46,7 +46,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;to
   <button id="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg><span class="hs">Home</span></button>
   <div class="seg" role="group" aria-label="Team"><button data-team-btn="s">Spurs</button><button data-team-btn="c">Celtics</button></div>
   <span class="sp"></span>
-  <button id="starb" aria-label="Stars"><svg viewBox="0 0 24 24" fill="#c8f230"><path d="m12 2 3 6.6 7 .8-5.200 4.900 1.400 7.100L12 17.900 5.800 21.400l1.400-7.100L2 9.400l7-.8z"/></svg><span id="starn">0/5</span></button>
+  <button id="starb" aria-label="How to win packs"><svg viewBox="0 0 24 24" fill="#c8f230"><path d="M7 3h10v2h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2.500V18h4v3H7v-3h4v-2.500A5 5 0 0 1 8 13a5 5 0 0 1-5-5V5h4zM5 7v1a3 3 0 0 0 2 2.800V7zM19 7h-2v3.800A3 3 0 0 0 19 8z"/></svg><span class="hs">Win packs</span></button>
   <button id="packb" class="pk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7.500 11 4l1 2.200L6 9v9L3.500 9zM8.500 7H20a1.500 1.500 0 0 1 1.500 1.500v11A1.500 1.500 0 0 1 20 21H10a1.500 1.500 0 0 1-1.500-1.500z"/></svg><span id="packn">0 packs</span></button>
   <button id="sndb" aria-label="Sound"></button>
 </header>
@@ -364,7 +364,7 @@ const art = {
   xi: t => t === 'c' ? `<rect width="320" height="200" fill="#c98d4b"/><path d="M110 200V90H210V200" fill="#00834a" stroke="#fff" stroke-width="4"/><path d="M110 90A50 50 0 0 1 210 90M30 200V130A130 122 0 0 1 290 130V200" fill="none" stroke="#fff" stroke-width="4"/>${[[60, 60, 0], [230, 50, 3], [130, 14, 4], [66, 128, 6], [196, 122, 15]].map(a => shirt(CELTICS[a[2]], a[0], a[1], .42)).join('')}` : `<rect width="320" height="200" fill="#2e9e4c"/>${[0, 2, 4, 6].map(i => `<rect x="${i * 44}" width="44" height="200" fill="#38b058"/>`).join('')}<path d="M160 0V200M20 40H70V160H20" stroke="#fff" stroke-width="3" fill="none"/><circle cx="160" cy="100" r="38" fill="none" stroke="#fff" stroke-width="3"/>${[[14, 74, 23], [70, 20, 0], [66, 120, 25], [136, 74, 11], [206, 24, 4], [210, 124, 8], [262, 74, 15]].map(a => shirt(SPURS[a[2]], a[0], a[1], .42)).join('')}`,
   match: () => `<rect width="320" height="200" fill="#c84c20"/><rect x="46" y="38" width="228" height="112" rx="12" fill="#0b1636" stroke="#fff" stroke-width="6"/><text x="106" y="122" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="88" fill="#c8f230">3</text><text x="214" y="122" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="88" fill="#c8f230">1</text><path d="M148 94H172" stroke="#fff" stroke-width="7"/><path d="M90 150V200M230 150V200" stroke="#7a2a0c" stroke-width="12"/>`,
   cross: () => `<rect width="320" height="200" fill="#2e9e4c"/>${[['S', 0, 0], ['P', 1, 0], ['U', 2, 0], ['R', 3, 0], ['S', 4, 0], ['A', 1, 1], ['S', 1, 2], ['S', 1, 3], ['A', 4, 1], ['V', 4, 2], ['E', 4, 3]].map(([c, x, y]) => `<rect x="${52 + x * 44}" y="${14 + y * 44}" width="41" height="41" rx="6" fill="${y ? '#fff' : '#c8f230'}"/><text x="${72.5 + x * 44}" y="${46 + y * 44}" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="800" font-size="34" fill="#0d1c4a">${c}</text>`).join('')}`,
-  puzzle: t => `${t === 'c' ? `<svg width="320" height="200" viewBox="140 60 920 575" preserveAspectRatio="xMidYMid slice">${court()}</svg>` : '<image href="stadium.jpg" y="-80" width="320" height="320"/>'}<path d="M107 0V200M213 0V200M0 100H320" stroke="#fff" stroke-width="5"/><rect x="215.500" y="102.500" width="105" height="98" fill="var(--deep)"/>`
+  puzzle: t => `${t === 'c' ? '<image href="celtics.jpg" y="-50" width="320" height="320"/>' : '<image href="stadium.jpg" y="-80" width="320" height="320"/>'}<path d="M107 0V200M213 0V200M0 100H320" stroke="#fff" stroke-width="5"/><rect x="215.500" y="102.500" width="105" height="98" fill="var(--deep)"/>`
 };
 const tile = (h, x = '') => `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" ${x}>${h}</svg>`;
 
@@ -376,30 +376,36 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && over.inner
 const tq = []; let tbusy = 0;
 function toast(t) { tq.push(t); if (!tbusy) nextT(); }
 async function nextT() { tbusy = 1; while (tq.length) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = tq.shift(); document.body.append(d); await wait(2100); d.remove(); } tbusy = 0; }
-function star(n) { S.stars += n; let p = 0; while (S.stars >= 5) { S.stars -= 5; S.packs++; p++; } save(); bar(); if (p) { toast(p > 1 ? `${p} new sticker packs!` : 'You earned a sticker pack!'); snd.pop(); } }
+// packs are only won by doing well in a game
+const RULES = [['Trivia', 'Get 7 out of 10. A perfect 10 wins two packs!'], ['Penalty shootout', 'Win the shootout'], ['Buzzer beater', 'Score 12 points or more'], ['Guess the player', 'Get 12 points or more from 5 players'], ['Spurs crosswords', 'Finish one with no more than 2 helps'], ['Picture puzzle', 'Finish Medium, Hard or Expert'], ['Word search', 'Find all seven players']];
+function winPack(n = 1) { S.packs += n; save(); bar(); snd.goal(); toast(n > 1 ? `You won ${n} sticker packs!` : 'You won a sticker pack!'); }
+const prize = (n, how) => n ? `<p><b>You won ${n > 1 ? n + ' sticker packs' : 'a sticker pack'}!</b></p>` : `<p>${how}</p>`;
+const openBtn = () => S.packs ? `<button class="btn" data-open>Open a pack (${S.packs})</button>` : '';
+document.addEventListener('click', e => { if (e.target.closest('[data-open]')) openPack(); });
+function howTo() { sheet(`<h2 style="padding-right:60px">How to win packs</h2><p style="margin-top:8px">Play well and you win stickers!</p>${RULES.map(x => `<p class="fact"><b>${x[0]}:</b> ${x[1]}</p>`).join('')}`); }
 const BADGES = [
   ['first', 'First sticker', 'Open a pack', 'P'], ['ten', 'Collector', 'Get 10 stickers', '10'], ['sfull', 'Full squad', 'Every Spurs sticker', '30'], ['cfull', 'Green machine', 'Every Celtics sticker', '17'],
   ['right25', 'Clever cockerel', '25 right answers', '25'], ['right100', 'Professor', '100 right answers', '100'], ['perfect', 'Perfect ten', '10 out of 10 in trivia', '10'], ['pens', 'Penalty hero', 'Win a shootout', 'W'],
   ['clean', 'Safe hands', 'Save 3 in one shootout', '3'], ['buzz', 'Buzzer beater', 'Score 15 at the hoop', '15'], ['sherlock', 'Detective', 'Guess with one clue', '1'], ['coach', 'The boss', 'Fill your team', 'XI'],
   ['oracle', 'Fortune teller', 'Predict an exact score', '='], ['cross', 'Word wizard', 'Finish 3 crosswords', 'Aa'], ['jig', 'Puzzler', 'Finish 3 puzzles', '3']];
-function badge(id) { if (S.badges[id]) return; S.badges[id] = 1; save(); const b = BADGES.find(x => x[0] === id); toast(`New badge: ${b[1]}!`); snd.goal(); star(2); }
+function badge(id) { if (S.badges[id]) return; S.badges[id] = 1; save(); const b = BADGES.find(x => x[0] === id); toast(`New badge: ${b[1]}!`); snd.goal(); }
 const badgeArt = b => `<svg viewBox="0 0 100 100"><path d="M30 62 20 98 36 90 46 100 50 70ZM70 62 80 98 64 90 54 100 50 70Z" fill="var(--deep2)"/><path d="M50 2 63 11 79 11 84 26 96 37 90 52 92 68 77 74 66 86 50 81 34 86 23 74 8 68 10 52 4 37 16 26 21 11 37 11Z" fill="var(--go)"/><circle cx="50" cy="44" r="29" fill="var(--deep)"/><text x="50" y="57" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="36" fill="#fff">${b[3]}</text></svg>`;
-function right() { S.right++; save(); if (S.right >= 25) badge('right25'); if (S.right >= 100) badge('right100'); star(1); }
+function right() { S.right++; save(); if (S.right >= 25) badge('right25'); if (S.right >= 100) badge('right100'); }
 function bar() {
   document.body.dataset.team = S.team;
   $$('[data-team-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.teamBtn === S.team));
-  $('#starn').textContent = `${S.stars}/5`; $('#packn').textContent = S.packs === 1 ? '1 pack' : `${S.packs} packs`;
+  $('#packn').textContent = S.packs === 1 ? '1 pack' : `${S.packs} packs`;
   $('#sndb').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9z"/>${S.snd ? '<path d="M15 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2.200"/>' : '<path d="m15 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.200"/>'}</svg>`; $('#sndb').setAttribute('aria-label', S.snd ? 'Sound on' : 'Sound off');
 }
 
 // ---------- packs ----------
 function packArt(t) { return `<svg viewBox="0 0 200 270"><path d="M14 16 L26 6 38 16 50 6 62 16 74 6 86 16 98 6 110 16 122 6 134 16 146 6 158 16 170 6 186 16V254L174 264 162 254 150 264 138 254 126 264 114 254 102 264 90 254 78 264 66 254 54 264 42 254 30 264 14 254Z" fill="${t === 'c' ? '#00834a' : '#1b3380'}"/><path d="M120 10 H186V262H60Z" fill="#fff" opacity=".12"/><path d="M14 34H186M14 236H186" stroke="#fff" opacity=".4" stroke-width="3"/>${shirt(t === 'c' ? byId.c0 : byId.s10, 40, 56, 1)}<text x="100" y="222" text-anchor="middle" font-family="Saira Extra Condensed" font-weight="900" font-size="38" fill="#c8f230">3 stickers</text></svg>`; }
 function openPack(t = S.team) {
-  if (!S.packs) { sheet(`<div class="mid"><h2>No packs yet</h2><p>Get ${5 - S.stars} more ${5 - S.stars === 1 ? 'star' : 'stars'} to earn one. Every right answer is a star!</p><button class="btn go" id="tq">Play trivia</button></div>`); $('#tq').onclick = () => { shut(); go('trivia'); }; return; }
+  if (!S.packs) { howTo(); return; }
   sheet(`<div class="mid"><h2>Which pack?</h2><p>Tap one to rip it open.</p><div class="row"><button class="pack" data-k="s" aria-label="Spurs pack">${packArt('s')}</button><button class="pack" data-k="c" aria-label="Celtics pack">${packArt('c')}</button></div></div>`);
   $$('.pack', over).forEach(b => b.onclick = () => rip(b.dataset.k));
 }
-function rip(t) {
+function rip(t, first) {
   if (S.packs < 1) return; S.packs--;
   const out = [];
   for (let i = 0; i < 3; i++) {
@@ -409,13 +415,13 @@ function rip(t) {
     else out.push([pick(roster(t)), 'All gold!']);
   }
   save(); bar(); snd.goal();
-  sheet(`<div class="mid"><h2>You got…</h2><div class="trio">${out.map(([p, l]) => `<div class="st have ${S.gold[p.id] ? 'gold' : ''}">${sticker(p)}<b style="display:block;margin-top:12px">${l}</b></div>`).join('')}</div><p>${out.map(o => esc(o[0].name)).join(', ')}</p><div class="row">${S.packs ? '<button class="btn go" id="again">Open another</button>' : ''}<button class="btn" id="alb">See my album</button></div></div>`, () => { if (cur === 'home' || cur === 'album') route(); });
+  sheet(`<div class="mid"><h2>You got…</h2><div class="trio">${out.map(([p, l]) => `<div class="st have ${S.gold[p.id] ? 'gold' : ''}">${sticker(p)}<b style="display:block;margin-top:12px">${l}</b></div>`).join('')}</div><p>${out.map(o => esc(o[0].name)).join(', ')}</p><div class="row">${first ? '<button class="btn go" id="play">Let’s play!</button>' : `${S.packs ? '<button class="btn go" id="again">Open another</button>' : ''}<button class="btn" id="alb">See my album</button>`}</div>${first ? '<p style="margin-top:16px">Win games to earn more packs.</p>' : ''}</div>`, () => { if (first) return go('home'); if (cur === 'home' || cur === 'album') route(); });
   if ($('#again')) $('#again').onclick = () => { onClose = null; openPack(); };
-  $('#alb').onclick = () => { onClose = null; S.team = t; save(); shut(); go('album'); };
+  if (first) $('#play').onclick = shut; else $('#alb').onclick = () => { onClose = null; S.team = t; save(); shut(); go('album'); };
   const n = Object.keys(S.got).length; badge('first'); if (n >= 10) badge('ten'); if (SPURS.every(p => S.got[p.id])) badge('sfull'); if (CELTICS.every(p => S.got[p.id])) badge('cfull');
 }
 function playerCard(p) {
-  if (!S.got[p.id]) { sheet(`<div class="mid"><h2>Number ${p.n} is missing</h2><p>Open more packs to find this ${posName(p).toLowerCase()}.</p><button class="btn go" id="op">Open a pack</button></div>`); $('#op').onclick = () => openPack(); return; }
+  if (!S.got[p.id]) { sheet(`<div class="mid"><h2>Number ${p.n} is missing</h2><p>Win more packs to find this ${posName(p).toLowerCase()}.</p><button class="btn go" id="op">${S.packs ? 'Open a pack' : 'How to win packs'}</button></div>`); $('#op').onclick = () => openPack(); return; }
   const b = bday(p), rows = [['Number', p.n], ['Position', posName(p)], ['Country', COUNTRY[p.c].replace(/^the /, '').replace(/^./, c => c.toUpperCase())], ['Birthday', b.txt], ['Age', age(p)]];
   if (p.ht) rows.push(['Height', p.ht]); if (p.from) rows.push([p.team === 'c' ? 'Before the NBA' : 'Came from', p.from]);
   sheet(`<div class="pc"><div class="st have ${S.gold[p.id] ? 'gold' : ''}">${sticker(p)}</div><div><div class="row" style="flex-wrap:nowrap;padding-right:56px"><h2 style="font-size:40px">${esc(p.name)}</h2>${sayBtn(`${p.name}. Number ${p.n}. ${posName(p)}. ${p.facts.join(' ')}`)}</div><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${p.facts.map(f => `<p class="fact">${esc(f)}</p>`).join('')}</div></div>`);
@@ -456,7 +462,7 @@ const alive = v => cur === v.id && gen === v.g;
 const P = {};
 P.home = () => {
   const t = S.team, R = roster(t), n = R.filter(p => S.got[p.id]).length, g = nextGame(t);
-  const G = [['trivia', 'Trivia', '10 questions, 10 stars', art.trivia()], t === 'c' ? ['buzzer', 'Buzzer beater', 'Answer, aim, shoot', art.buzz()] : ['shootout', 'Penalty shootout', 'Answer to take your shot', art.shoot()], ['guess', 'Guess the player', 'Fewer clues, more stars', art.guess()], ['lineup', t === 'c' ? 'Starting five' : 'Pick your XI', 'You are the coach', art.xi(t)], ['matchday', 'Match day', 'Predict the score', art.match()], ['crosswords', 'Spurs crosswords', 'Easy clues, big squares', art.cross()], ['puzzles', 'Puzzles', 'Pictures and word search', art.puzzle(t)]];
+  const G = [['trivia', 'Trivia', 'Get 7 right to win a pack', art.trivia()], t === 'c' ? ['buzzer', 'Buzzer beater', 'Score 12 to win a pack', art.buzz()] : ['shootout', 'Penalty shootout', 'Beat the rivals to win a pack', art.shoot()], ['guess', 'Guess the player', 'Fewer clues, more points', art.guess()], ['lineup', t === 'c' ? 'Starting five' : 'Pick your XI', 'You are the coach', art.xi(t)], ['matchday', 'Match day', 'Predict the score', art.match()], ['crosswords', 'Spurs crosswords', 'Finish one to win a pack', art.cross()], ['puzzles', 'Puzzles', 'Pictures and word search', art.puzzle(t)]];
   view.innerHTML = `<section class="hero"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t === 'c' ? court() : stadium()}</svg><div class="in"><h1>${S.name ? esc(S.name) + (/s$/i.test(S.name) ? '’' : '’s') + '<br>' : ''}${t === 'c' ? 'Celtics HQ' : 'Spurs HQ'}</h1>${g ? `<button class="ticket" id="tk"><small>Next ${t === 'c' ? 'game' : 'match'}</small><b>${esc(g[2])} v ${esc(g[3])}</b><small>${when(g)}</small><em>${countdown(g)}</em></button>` : ''}</div></section>
   <div class="wrap"><div class="games"><button class="big" data-go="album">${tile(art.album(t))}<span><b>Sticker album</b><small>${n} of ${R.length} stickers</small><div class="bar"><i style="width:${n / R.length * 100}%"></i></div></span></button>${G.slice(0, 6).map(x => `<button data-go="${x[0]}">${tile(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}<button class="big" data-go="puzzles" style="grid-column:1/-1">${tile(G[6][3])}<span><b>Puzzles</b><small>Swap the pieces to fix the picture, or hunt for hidden players</small></span></button></div>
   <h2 style="margin-top:44px">Your badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${S.badges[b[0]] ? '' : 'no'}">${badgeArt(b)}<b>${b[1]}</b>${b[2]}</div>`).join('')}</div>
@@ -469,16 +475,15 @@ function countdown(g) { const d = new Date(g[1]) - Date.now(); if (d < 0) return
 
 P.album = () => {
   const t = S.team, R = roster(t), names = t === 'c' ? CPOS : POS;
-  view.innerHTML = `<div class="wrap"><div class="head"><div><h2>${t === 'c' ? 'Celtics' : 'Spurs'} album</h2><p style="margin:6px 0 0">${R.filter(p => S.got[p.id]).length} of ${R.length} stickers. Tap one to meet the player.</p></div><button class="btn go" id="op">Open a pack (${S.packs})</button></div>${Object.keys(names).map(k => `<section class="page"><h3 style="margin-bottom:16px">${names[k]}s</h3><div class="album">${R.filter(p => p.pos === k).map(stBtn).join('')}</div></section>`).join('')}</div>`;
+  view.innerHTML = `<div class="wrap"><div class="head"><div><h2>${t === 'c' ? 'Celtics' : 'Spurs'} album</h2><p style="margin:6px 0 0">${R.filter(p => S.got[p.id]).length} of ${R.length} stickers. Tap one to meet the player.</p></div><button class="btn go" id="op">${S.packs ? `Open a pack (${S.packs})` : 'How to win packs'}</button></div>${Object.keys(names).map(k => `<section class="page"><h3 style="margin-bottom:16px">${names[k]}s</h3><div class="album">${R.filter(p => p.pos === k).map(stBtn).join('')}</div></section>`).join('')}</div>`;
   $('#op').onclick = () => openPack(); $$('[data-p]', view).forEach(b => b.onclick = () => playerCard(byId[b.dataset.p]));
 };
 
 P.trivia = async v => {
   view.innerHTML = '<div class="wrap"><div class="dots"></div><div id="qa"></div></div>'; const r = [];
   for (let i = 0; i < 10; i++) { $('.dots').innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < i ? (r[k] ? 'y' : 'n') : k === i ? 'now' : ''}"></i>`).join(''); const ok = await ask($('#qa'), nextQ(), i === 9 ? 'See my score' : 'Next'); if (!alive(v)) return; r.push(ok); }
-  const n = r.filter(Boolean).length; if (n === 10) badge('perfect'); if (n >= 7) snd.goal(); else snd.whistle();
-  view.innerHTML = `<div class="wrap mid"><h2 style="font-size:90px">${n} out of 10</h2><p>${n === 10 ? 'Perfect! Nobody can beat that.' : n >= 7 ? 'What a performance!' : n >= 4 ? 'Good game. Play again and you will know even more.' : 'Tricky ones! Now you know them for next time.'}</p><div class="row"><button class="btn go" data-go="trivia">Play again</button>${S.packs ? `<button class="btn" id="op">Open a pack (${S.packs})</button>` : ''}</div></div>`;
-  if ($('#op')) $('#op').onclick = () => openPack();
+  const n = r.filter(Boolean).length; const w = n === 10 ? 2 : n >= 7 ? 1 : 0; if (n === 10) badge('perfect'); if (w) winPack(w); else snd.whistle();
+  view.innerHTML = `<div class="wrap mid"><h2 style="font-size:90px">${n} out of 10</h2><p>${n === 10 ? 'Perfect! Nobody can beat that.' : n >= 7 ? 'What a performance!' : n >= 4 ? 'Good game. Play again and you will know even more.' : 'Tricky ones! Now you know them for next time.'}</p>${prize(w, 'Get 7 or more to win a sticker pack.')}<div class="row"><button class="btn go" data-go="trivia">Play again</button>${openBtn()}</div></div>`;
 };
 
 // penalty shootout
@@ -509,8 +514,8 @@ P.shootout = async v => {
     if (w) { $('.msg').textContent = 'They missed!'; crowd(); } else if (a === d) { saves++; $('.msg').textContent = 'SAVED! Brilliant!'; snd.goal(); } else { them++; $('.msg').textContent = 'They scored. Next time!'; snd.no(); }
     $('.score').outerHTML = sc(); await wait(1700); if (!alive(v)) return;
   }
-  const win = me > them; if (win) { S.wins++; save(); badge('pens'); star(3); snd.goal(); } else snd.whistle(); if (saves >= 3) badge('clean');
-  view.innerHTML = `<div class="wrap mid">${sc()}<h2 style="font-size:80px">${win ? 'You win!' : me === them ? 'It’s a draw!' : 'So close!'}</h2><p>${win ? 'Three bonus stars for you.' : 'Even the best teams lose a shootout sometimes.'}</p><button class="btn go" data-go="shootout">Play again</button></div>`;
+  const win = me > them; if (win) { S.wins++; save(); badge('pens'); winPack(); } else snd.whistle(); if (saves >= 3) badge('clean');
+  view.innerHTML = `<div class="wrap mid">${sc()}<h2 style="font-size:80px">${win ? 'You win!' : me === them ? 'It’s a draw!' : 'So close!'}</h2>${prize(+win, 'Even the best teams lose a shootout sometimes. Win one to get a sticker pack.')}<div class="row"><button class="btn go" data-go="shootout">Play again</button>${openBtn()}</div></div>`;
   function shoot(p) { snd.kick(); $('#bl').style.transform = `translate(${p[0] - 500}px,${p[1] - 545}px)`; }
   function dive(p) { const dx = p[0] - 500; $('#kp').style.transformOrigin = '500px 370px'; $('#kp').style.transform = `translate(${dx * .72}px,${p[1] < 250 ? -26 : 34}px) rotate(${dx / 240 * (p[1] < 250 ? 38 : 68)}deg)`; }
 };
@@ -530,24 +535,25 @@ P.buzzer = async v => {
     if (g) { $('#bl').style.transform = 'translate(0,-260px)'; pts += g; $('.msg').textContent = g === 3 ? 'SWISH! Three points!' : 'It’s in! Two points.'; snd.goal(); $('.score span').textContent = pts; } else { $('.msg').textContent = 'Off the rim!'; snd.no(); }
     await wait(1400); if (!alive(v)) return;
   }
-  const nb = pts > S.best; if (nb) { S.best = pts; save(); } if (pts >= 15) badge('buzz');
-  view.innerHTML = `<div class="wrap mid"><h2 style="font-size:90px">${pts} points</h2><p>${nb ? 'That is your new record!' : `Your record is ${S.best}.`}</p><button class="btn go" data-go="buzzer">Play again</button></div>`;
+  const nb = pts > S.best; if (nb) { S.best = pts; save(); } if (pts >= 15) badge('buzz'); if (pts >= 12) winPack();
+  view.innerHTML = `<div class="wrap mid"><h2 style="font-size:90px">${pts} points</h2><p>${nb ? 'That is your new record!' : `Your record is ${S.best}.`}</p>${prize(+(pts >= 12), 'Score 12 or more to win a sticker pack.')}<div class="row"><button class="btn go" data-go="buzzer">Play again</button>${openBtn()}</div></div>`;
 };
 
 // guess the player
-P.guess = v => {
-  const R = roster(S.team), p = pick(R), hide = s => [p.name, p.short, ...p.name.split(' ')].filter(w => w.length > 2 && !/^(van|Jan)$/.test(w)).reduce((a, w) => a.split(w).join('…'), s), ok = f => hide(f) === f && !/shirt number|number \d/i.test(f);
+P.guess = v => { guessOne(v, 1, 0, []); };
+function guessOne(v, turn, total, seen) {
+  const R = roster(S.team), p = pick(R.filter(x => !seen.includes(x))), hide = s => [p.name, p.short, ...p.name.split(' ')].filter(w => w.length > 2 && !/^(van|Jan)$/.test(w)).reduce((a, w) => a.split(w).join('…'), s), ok = f => hide(f) === f && !/shirt number|number \d/i.test(f);
   const f = p.facts.filter(ok), C = [[`He is ${age(p)} years old, and his birthday is ${bday(p).day}.`], [`He is a ${posName(p).toLowerCase()}.`]];
   const fc = f.length ? f.shift() : p.from ? `He came from ${p.from}.` : `His last name has ${p.short.replace(/[^\p{L}]/gu, '').length} letters.`; C.push([fc]); if (f[0]) C.push([f[0]]);
   C.push([`He plays for ${COUNTRY[p.c]}.`]); if (p.id === 's40') C[C.length - 1][0] = 'He was born in England.'; if (S.team === 'c') C[C.length - 1][0] = p.c === 'us' ? 'He is from the United States.' : `He is from ${COUNTRY[p.c]}.`; C.push([`He wears number ${p.n}.`]);
   const near = shuf(R.filter(x => x !== p && x.pos === p.pos)).slice(0, 3), o = shuf([p, ...near, ...shuf(R.filter(x => x !== p && !near.includes(x))).slice(0, 5 - near.length)]); let n = 1; const out = new Set();
   const draw = () => {
-    view.innerHTML = `<div class="wrap"><div class="head"><h2>Who is it?</h2><b>${Math.max(1, 5 - n)} ${5 - n > 1 ? 'stars' : 'star'} if you get it now</b></div>${C.slice(0, n).map((c, i) => `<div class="clue" ${i < n - 1 ? 'style="animation:none"' : ''}>${sayBtn(c[0])}<span>${esc(c[0])}</span></div>`).join('')}<div class="row" style="margin:14px 0 22px">${n < C.length ? '<button class="btn quiet" id="mo">Give me another clue</button>' : ''}</div><div class="opts">${o.map(x => `<button data-x="${x.id}" ${out.has(x.id) ? 'disabled class="no"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`;
+    view.innerHTML = `<div class="wrap"><div class="head"><h2>Who is it?</h2><b>Player ${turn} of 5. You have ${total} ${total === 1 ? 'point' : 'points'}. ${Math.max(1, 5 - n)} more if you get it now!</b></div>${C.slice(0, n).map((c, i) => `<div class="clue" ${i < n - 1 ? 'style="animation:none"' : ''}>${sayBtn(c[0])}<span>${esc(c[0])}</span></div>`).join('')}<div class="row" style="margin:14px 0 22px">${n < C.length ? '<button class="btn quiet" id="mo">Give me another clue</button>' : ''}</div><div class="opts">${o.map(x => `<button data-x="${x.id}" ${out.has(x.id) ? 'disabled class="no"' : ''}>${esc(x.name)}</button>`).join('')}</div></div>`;
     if ($('#mo')) $('#mo').onclick = () => { n++; draw(); };
     $$('[data-x]').forEach(b => b.onclick = () => {
       if (b.dataset.x !== p.id) { out.add(b.dataset.x); snd.no(); if (n < C.length) n++; draw(); return; }
-      const g = Math.max(1, 5 - n); snd.goal(); S.right++; if (n === 1 && !out.size) badge('sherlock'); star(g);
-      view.innerHTML = `<div class="wrap mid"><h2>It's ${esc(p.name)}!</h2><p>You needed ${n} ${n === 1 ? 'clue' : 'clues'}, so you get ${g} ${g === 1 ? 'star' : 'stars'}.</p><div class="st have" style="width:230px;margin:10px auto 26px">${sticker(p)}</div><button class="btn go" data-go="guess">Another one</button></div>`;
+      const g = Math.max(1, 5 - n); snd.goal(); S.right++; if (n === 1 && !out.size) badge('sherlock'); save(); if (S.right >= 25) badge('right25'); if (S.right >= 100) badge('right100'); const sum = total + g, end = turn === 5, w = end && sum >= 12; if (w) winPack();
+      view.innerHTML = `<div class="wrap mid"><h2>It's ${esc(p.name)}!</h2><p>You needed ${n} ${n === 1 ? 'clue' : 'clues'}, so you get ${g} ${g === 1 ? 'point' : 'points'}.</p>${end ? `<h3>${sum} points altogether</h3>` + prize(+w, 'Get 12 or more to win a sticker pack.') : ''}<div class="st have" style="width:230px;margin:10px auto 26px">${sticker(p)}</div><div class="row">${end ? `<button class="btn go" data-go="guess">Play again</button>${openBtn()}` : '<button class="btn go" id="ng">Next player</button>'}</div></div>`; if (!end) $('#ng').onclick = () => { guessOne(v, turn + 1, sum, [...seen, p]); scrollTo(0, 0); };
     });
   };
   draw();
@@ -618,7 +624,7 @@ function cross(i, v) {
   const fixed = k => cell[k].some(([w]) => st.ok[cwId(w)]), done = () => p.q.every(w => st.ok[cwId(w)]);
   const gap = (w, from = 0) => { for (let k = from; k < w.w.length; k++) if (!st.l[cwKey(w, k)]) return k; for (let k = 0; k < from; k++) if (!st.l[cwKey(w, k)]) return k; return Math.min(from, w.w.length - 1); };
   const clue = w => w.c.replace('___', '_____'), aloud = w => `${w.c.replace('___', 'blank')}. ${w.w.length} letters.`; pos = gap(cur1);
-  view.innerHTML = `<div class="wrap"><div class="head" style="margin-bottom:12px"><h2>${esc(p.t)}</h2><button class="btn quiet" data-go="crosswords">All crosswords</button></div><div class="cw"><div><div class="cwg" style="grid-template-columns:repeat(${p.W},1fr);aspect-ratio:${p.W}/${p.H};--c:${p.W};--r:${p.H}">${Array.from({ length: p.W * p.H }, (_, n) => { const k = n % p.W + ',' + Math.floor(n / p.W); return cell[k] ? `<button data-k="${k}">${tag[k] ? `<i>${tag[k]}</i>` : ''}<span></span></button>` : '<b></b>'; }).join('')}</div></div><div><div id="cl"></div><div class="keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-c="${c}">${c}</button>`).join('')}<button data-c="del" class="wide" aria-label="Rub out">Rub out</button><button data-c="help" class="wide">Help me</button></div></div></div><div class="cwl">${['a', 'd'].map(d => `<div><h3>${d === 'a' ? 'Across' : 'Down'}</h3>${p.q.filter(w => w.d === d).map(w => `<button data-w="${cwId(w)}"><b>${w.n}</b> <span>${esc(clue(w))} (${w.w.length})</span></button>`).join('')}</div>`).join('')}</div></div>`;
+  view.innerHTML = `<div class="wrap"><div class="head" style="margin-bottom:12px"><h2>${esc(p.t)}</h2><div class="row">${done() ? '<button class="btn go" id="ra">Do it again</button>' : ''}<button class="btn quiet" data-go="crosswords">All crosswords</button></div></div><div class="cw"><div><div class="cwg" style="grid-template-columns:repeat(${p.W},1fr);aspect-ratio:${p.W}/${p.H};--c:${p.W};--r:${p.H}">${Array.from({ length: p.W * p.H }, (_, n) => { const k = n % p.W + ',' + Math.floor(n / p.W); return cell[k] ? `<button data-k="${k}">${tag[k] ? `<i>${tag[k]}</i>` : ''}<span></span></button>` : '<b></b>'; }).join('')}</div></div><div><div id="cl"></div><div class="keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-c="${c}">${c}</button>`).join('')}<button data-c="del" class="wide" aria-label="Rub out">Rub out</button><button data-c="help" class="wide">Help me</button></div></div></div><div class="cwl">${['a', 'd'].map(d => `<div><h3>${d === 'a' ? 'Across' : 'Down'}</h3>${p.q.filter(w => w.d === d).map(w => `<button data-w="${cwId(w)}"><b>${w.n}</b> <span>${esc(clue(w))} (${w.w.length})</span></button>`).join('')}</div>`).join('')}</div></div>`;
   const paint = () => {
     const on = new Set([...cur1.w].map((_, k) => cwKey(cur1, k)));
     $$('[data-k]', view).forEach(b => { const k = b.dataset.k; $('span', b).textContent = st.l[k] || ''; b.className = fixed(k) ? 'ok' : cwKey(cur1, pos) === k ? 'now' : on.has(k) ? 'on' : ''; b.setAttribute('aria-label', `Square${st.l[k] ? ', ' + st.l[k] : ', empty'}`); });
@@ -629,14 +635,14 @@ function cross(i, v) {
   const check = () => {
     let hit = 0; for (const w of p.q) if (!st.ok[cwId(w)] && [...w.w].every((c, k) => st.l[cwKey(w, k)] === c)) { st.ok[cwId(w)] = 1; hit++; right(); }
     save();
-    if (done()) { paint(); snd.goal(); star(3); if (CW.filter(x => S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)])).length >= 3) badge('cross'); const nx = CW.findIndex(x => !(S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)]))); sheet(`<div class="mid"><h2>Crossword finished!</h2><p>You found all ${p.q.length} words. Three bonus stars for you!</p><div class="row">${nx >= 0 ? '<button class="btn go" id="nxc">Next crossword</button>' : ''}<button class="btn" id="bkc">All crosswords</button></div></div>`); if ($('#nxc')) $('#nxc').onclick = () => { shut(); cross(nx, v); scrollTo(0, 0); }; $('#bkc').onclick = () => { shut(); go('crosswords'); }; return true; }
+    if (done()) { paint(); snd.goal(); const few = (st.h || 0) <= 2, w = few && !st.won; if (w) { st.won = 1; winPack(); } if (CW.filter(x => S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)])).length >= 3) badge('cross'); const nx = CW.findIndex(x => !(S.cw[x.t] && x.q.every(w => S.cw[x.t].ok[cwId(w)]))); sheet(`<div class="mid"><h2>Crossword finished!</h2><p>You found all ${p.q.length} words.</p>${prize(+w, st.won ? 'You already won the pack for this one.' : 'Use 2 helps or fewer to win the sticker pack.')}<div class="row">${nx >= 0 ? '<button class="btn go" id="nxc">Next crossword</button>' : ''}<button class="btn" id="bkc">All crosswords</button><button class="btn quiet" id="rdo">Do it again</button></div></div>`); $('#rdo').onclick = () => { S.cw[p.t] = { l: {}, ok: {}, won: st.won }; save(); shut(); cross(i, v); }; if ($('#nxc')) $('#nxc').onclick = () => { shut(); cross(nx, v); scrollTo(0, 0); }; $('#bkc').onclick = () => { shut(); go('crosswords'); }; return true; }
     if (hit) { snd.ok(); go1(p.q.find(w => !st.ok[cwId(w)])); return true; }
     return false;
   };
   const type = c => {
     if (done()) return; const k = cwKey(cur1, pos);
     if (c === 'del') { if (st.l[k] && !fixed(k)) delete st.l[k]; else { let q = pos - 1; while (q >= 0 && fixed(cwKey(cur1, q))) q--; if (q >= 0) { pos = q; delete st.l[cwKey(cur1, q)]; } } save(); paint(); return; }
-    if (c === 'help') { let q = [...cur1.w].findIndex((x, n) => st.l[cwKey(cur1, n)] !== x); if (q < 0) return; st.l[cwKey(cur1, q)] = cur1.w[q]; pos = q; }
+    if (c === 'help') { let q = [...cur1.w].findIndex((x, n) => st.l[cwKey(cur1, n)] !== x); if (q < 0) return; st.l[cwKey(cur1, q)] = cur1.w[q]; st.h = (st.h || 0) + 1; pos = q; }
     else { if (fixed(k)) { let q = pos; while (q < cur1.w.length && fixed(cwKey(cur1, q))) q++; if (q >= cur1.w.length) return; pos = q; } st.l[cwKey(cur1, pos)] = c; }
     snd.pop(); if (check()) return;
     const full = [...cur1.w].every((_, n) => st.l[cwKey(cur1, n)]);
@@ -646,6 +652,7 @@ function cross(i, v) {
   $$('[data-k]', view).forEach(b => b.onclick = () => { const h = cell[b.dataset.k], same = h.findIndex(([w, k]) => w === cur1 && k === pos), t = same >= 0 && h.length > 1 ? h[1 - same] : h.find(([w]) => w === cur1) || h.find(([w]) => !st.ok[cwId(w)]) || h[0]; go1(t[0], t[1]); });
   $$('[data-w]', view).forEach(b => b.onclick = () => { go1(p.q.find(w => cwId(w) === b.dataset.w)); $('.cwg').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $$('[data-c]', view).forEach(b => b.onclick = () => type(b.dataset.c));
+  if ($('#ra')) $('#ra').onclick = () => { S.cw[p.t] = { l: {}, ok: {}, won: st.won }; save(); cross(i, v); };
   cwKeys = e => { if (e.metaKey || e.ctrlKey || e.altKey || over.innerHTML) return; if (/^[a-z]$/i.test(e.key)) type(e.key.toUpperCase()); else if (e.key === 'Backspace') { e.preventDefault(); type('del'); } };
   paint();
 }
@@ -657,23 +664,23 @@ const enc = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 const PICS = [
   ['Tottenham Hotspur Stadium', 'stadium.jpg'],
   ['Spurs player', 'player.jpg'],
-  ['Celtics court', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="280 0 700 700">${court()}</svg>`],
+  ['Celtics action', 'celtics.jpg'],
   ['Celtics jerseys', () => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 540 540">${[0, 9, 13, 88, 11, 4, 28, 30, 45].map((n, i) => `<rect x="${i % 3 * 180}" y="${Math.floor(i / 3) * 180}" width="180" height="180" fill="${['#ffb84a', '#d9f5e5', '#8a5a33', '#06301f', '#ef7d28', '#7fd6a0', '#c98d4b', '#f2e6c8', '#0a4a2e'][i]}"/>` + shirt(byId['c' + n], i % 3 * 180 + 22, Math.floor(i / 3) * 180 + 18, 1.140)).join('')}</svg>`]];
 P.puzzles = () => {
   const src = i => i === 4 ? own : typeof PICS[i][1] === 'string' ? PICS[i][1] : enc(PICS[i][1]());
-  view.innerHTML = `<div class="wrap"><h2>Picture puzzle</h2><p>Pick a picture. You can use your own photo too, and it never leaves this iPad.</p><div class="pics">${PICS.map((p, i) => `<button data-i="${i}" aria-label="${p[0]}" aria-pressed="${i === picN}"></button>`).join('')}${own ? `<button data-i="4" aria-label="My photo" aria-pressed="${picN === 4}"></button>` : ''}<button id="up">Use my photo</button><input type="file" id="fl" accept="image/*" hidden></div><div class="row" style="margin:10px 0 40px">${[[3, 'Easy, 9 pieces'], [4, 'Medium, 16'], [5, 'Hard, 25'], [7, 'Expert, 49']].map(s => `<button class="btn ${size === s[0] ? '' : 'quiet'}" data-s="${s[0]}">${s[1]}</button>`).join('')}<button class="btn go" id="st">Start</button></div>
+  view.innerHTML = `<div class="wrap"><h2>Picture puzzle</h2><p>Pick a picture. Medium, Hard and Expert win you a pack. You can use your own photo too, and it never leaves this iPad.</p><div class="pics">${PICS.map((p, i) => `<button data-i="${i}" aria-label="${p[0]}" aria-pressed="${i === picN}"></button>`).join('')}${own ? `<button data-i="4" aria-label="My photo" aria-pressed="${picN === 4}"></button>` : ''}<button id="up">Use my photo</button><input type="file" id="fl" accept="image/*" hidden></div><div class="row" style="margin:10px 0 40px">${[[3, 'Easy, 9 pieces'], [4, 'Medium, 16'], [5, 'Hard, 25'], [7, 'Expert, 49']].map(s => `<button class="btn ${size === s[0] ? '' : 'quiet'}" data-s="${s[0]}">${s[1]}</button>`).join('')}<button class="btn go" id="st">Start</button></div>
   <h2>Word search</h2><p>Seven ${S.team === 'c' ? 'Celtics' : 'Spurs'} players are hiding. Slide your finger along a name to catch it.</p><button class="btn go" id="ws">Find them</button></div>`;
   $$('.pics [data-i]').forEach(b => { b.style.backgroundImage = `url("${src(+b.dataset.i)}")`; b.onclick = () => { picN = +b.dataset.i; const x = $('.pics').scrollLeft; P.puzzles(); $('.pics').scrollLeft = x; }; }); $$('[data-s]').forEach(b => b.onclick = () => { size = +b.dataset.s; const x = $('.pics').scrollLeft; P.puzzles(); $('.pics').scrollLeft = x; });
   $('#up').onclick = () => $('#fl').click(); $('#fl').onchange = e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const c = document.createElement('canvas'), m = Math.min(im.naturalWidth, im.naturalHeight); c.width = c.height = 800; c.getContext('2d').drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, 800, 800); own = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(u); try { localStorage.setItem(KEY + '.pic', own); } catch (e) { } picN = 4; P.puzzles(); }; im.onerror = () => toast('That photo would not open. Try another.'); im.src = u; };
   $('#st').onclick = () => jig(src(picN)); $('#ws').onclick = words;
 };
-function solved(big) { S.solved++; save(); if (S.solved >= 3) badge('jig'); star(big); snd.goal(); }
+function solved(w) { S.solved++; save(); if (S.solved >= 3) badge('jig'); if (w) winPack(); else snd.goal(); }
 function jig(u) {
   const n = size, N = n * n; let o = shuf([...Array(N).keys()]), sel = null, mv = 0; if (o.every((x, i) => x === i)) o.reverse();
   view.innerHTML = `<div class="wrap"><div class="head"><h2>Swap the pieces</h2><p id="mv" style="margin:0">Tap two pieces to swap them.</p></div><div class="tiles" style="grid-template-columns:repeat(${n},1fr)"></div><div class="row" style="justify-content:center;margin-top:20px"><button class="btn quiet" id="pk">Peek</button><button class="btn quiet" data-go="puzzles">Pick another</button></div></div>`;
   const T = $('.tiles'); T.innerHTML = o.map((_, i) => `<button data-i="${i}" aria-label="Piece ${i + 1}"></button>`).join('');
   const paint = () => { $$('button', T).forEach((b, i) => { const k = o[i]; b.style.backgroundImage = `url("${u}")`; b.style.backgroundSize = `${n * 100}% ${n * 100}%`; b.style.backgroundPosition = `${k % n / (n - 1) * 100}% ${Math.floor(k / n) / (n - 1) * 100}%`; b.classList.toggle('sel', sel === i); }); };
-  $$('button', T).forEach((b, i) => b.onclick = () => { if (sel === null) sel = i; else { if (sel !== i) { [o[sel], o[i]] = [o[i], o[sel]]; mv++; snd.kick(); } sel = null; } paint(); $('#mv').textContent = `${mv} ${mv === 1 ? 'swap' : 'swaps'}`; if (o.every((x, k) => x === k)) { T.style.gap = 0; $$('button', T).forEach(x => x.disabled = true); $('#mv').textContent = `Done in ${mv} swaps!`; solved(n - 1); } });
+  $$('button', T).forEach((b, i) => b.onclick = () => { if (sel === null) sel = i; else { if (sel !== i) { [o[sel], o[i]] = [o[i], o[sel]]; mv++; snd.kick(); } sel = null; } paint(); $('#mv').textContent = `${mv} ${mv === 1 ? 'swap' : 'swaps'}`; if (o.every((x, k) => x === k)) { T.style.gap = 0; $$('button', T).forEach(x => x.disabled = true); $('#mv').textContent = `Done in ${mv} swaps!${n > 3 ? '' : ' Try Medium to win a pack.'}`; solved(n > 3); } });
   $('#pk').onclick = () => sheet(`<img src="${u}" alt="The finished picture" style="width:100%;display:block;border-radius:14px">`); paint();
 }
 function words() {
@@ -685,7 +692,7 @@ function words() {
   const at = e => { const x = document.elementFromPoint(e.clientX, e.clientY); return x && x.parentNode === G ? +x.dataset.i : null; };
   const path = (i, j) => { let dx = j % n - i % n, dy = Math.floor(j / n) - Math.floor(i / n); const L = Math.max(Math.abs(dx), Math.abs(dy)); if (!L) return [i]; const an = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(an)); dy = Math.round(Math.sin(an)); const r = []; for (let k = 0; k <= L; k++) { const x = i % n + dx * k, y = Math.floor(i / n) + dy * k; if (x < 0 || y < 0 || x >= n || y >= n) break; r.push(y * n + x); } return r; };
   const mark = () => C.forEach((c, i) => c.classList.toggle('on', line.includes(i)));
-  const check = () => { const w = line.map(i => g[i]).join(''), r = [...w].reverse().join(''), hit = W2.find(x => x === w || x === r), li = hit && $(`[data-w="${hit}"]`); if (li && !li.classList.contains('fd')) { li.classList.add('fd'); line.forEach(i => C[i].classList.add('fd')); snd.ok(); if (W2.every(x => $(`[data-w="${x}"]`).classList.contains('fd'))) { toast('You found them all!'); solved(4); } return true; } return false; };
+  const check = () => { const w = line.map(i => g[i]).join(''), r = [...w].reverse().join(''), hit = W2.find(x => x === w || x === r), li = hit && $(`[data-w="${hit}"]`); if (li && !li.classList.contains('fd')) { li.classList.add('fd'); line.forEach(i => C[i].classList.add('fd')); snd.ok(); if (W2.every(x => $(`[data-w="${x}"]`).classList.contains('fd'))) { toast('You found them all!'); solved(true); } return true; } return false; };
   G.onpointerdown = e => { const i = at(e); if (i === null) return; a = i; try { G.setPointerCapture(e.pointerId); } catch (x) { } line = tap !== null ? path(tap, i) : [i]; mark(); };
   G.onpointermove = e => { if (a === null) return; const j = at(e); if (j === null || (tap !== null && j === a)) return; if (j !== a) tap = null; line = path(a, j); mark(); };
   G.onpointerup = e => { if (a === null) return; const j = at(e); if (tap === null && (j === a || j === null) && line.length < 2) tap = a; else { check(); line = []; tap = null; } a = null; if (tap !== null) line = [tap]; mark(); }; G.onpointercancel = () => { a = null; line = []; tap = null; mark(); };
@@ -720,12 +727,12 @@ function route() { const id = location.hash.slice(1); cur = P[id] ? id : 'home';
 function go(id) { if (location.hash.slice(1) === id || (id === 'home' && !location.hash)) route(); else location.hash = id; }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-$('#homeb').onclick = () => go('home'); $('#packb').onclick = () => openPack(); $('#starb').onclick = () => toast(`${5 - S.stars} more ${5 - S.stars === 1 ? 'star' : 'stars'} for a new pack`);
+$('#homeb').onclick = () => go('home'); $('#packb').onclick = () => openPack(); $('#starb').onclick = howTo;
 $('#sndb').onclick = () => { S.snd = !S.snd; save(); bar(); snd.pop(); };
 $$('[data-team-btn]').forEach(b => b.onclick = () => { if (S.team === b.dataset.teamBtn) return; S.team = b.dataset.teamBtn; save(); if (cur === 'shootout' || cur === 'buzzer') go('home'); else route(); });
 function welcome() {
   sheet(`<div class="mid"><h2>Welcome to Spurs HQ!</h2><p>This is your own clubhouse. What's your name, captain?</p><form id="wf"><div class="row"><input type="text" id="wn" maxlength="14" autocomplete="off" aria-label="Your name" style="font-size:24px;width:240px;text-align:center"></div><div class="pack" style="margin:22px auto 14px;width:170px">${packArt('s')}</div><button class="btn go">Open my first pack</button></form></div>`); $('.x', over).hidden = true; $('.ov', over).onclick = null;
-  $('#wf').onsubmit = e => { e.preventDefault(); S.name = $('#wn').value.trim() || 'Captain'; S.packs += 2; save(); bar(); route(); rip('s'); };
+  $('#wf').onsubmit = e => { e.preventDefault(); S.name = $('#wn').value.trim() || 'Captain'; S.packs = 1; save(); bar(); rip('s', true); };
 }
 route(); if (!S.name) welcome();
 
