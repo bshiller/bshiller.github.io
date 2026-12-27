@@ -98,7 +98,7 @@ body.night{background:var(--deep2)}.night main{color:#fff;min-height:calc(100vh 
 @keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
 .trio{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0}.trio .st{width:min(180px,27vw);animation:pop .5s backwards}.trio .st:nth-child(2){animation-delay:.25s}.trio .st:nth-child(3){animation-delay:.5s}
 @keyframes pop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--go);color:#0b1a2e;font-weight:600;padding:14px 24px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:up .3s;text-align:center;max-width:90vw}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--go);color:#0b1a2e;font-weight:600;padding:14px 24px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:up .3s;text-align:center;max-width:90vw}
 @keyframes up{from{transform:translate(-50%,80px)}}
 /* question */
 .q{max-width:820px;margin:0 auto}
