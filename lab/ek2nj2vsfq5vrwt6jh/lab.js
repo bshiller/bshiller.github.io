@@ -623,6 +623,12 @@ function viewResults(){
   buildIndex();loadStore();
   viewHome();
   if(store.outbox.length)flush();
+  /* Sessions finished on another computer or browser count as done here too. */
+  loadRemote().then(function(list){
+    remoteResults=list;var changed=false;
+    list.forEach(function(p){if(p&&p.session&&p.mode!=="ping"&&sessionById(p.session)&&!store.done[p.session]){store.done[p.session]={at:p.finishedAt||new Date().toISOString()};changed=true}});
+    if(changed){saveStore();if(ui.screen==="home")viewHome()}
+  });
 })();
 
 window.__lab={grade:grade,shouldStop:shouldStop,pickExplain:pickExplain,specificWrong:specificWrong,tokens:tokens,bank:function(){return BANK},store:function(){return store}};
