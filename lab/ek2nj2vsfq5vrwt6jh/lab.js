@@ -275,6 +275,7 @@ function viewError(kind){
 }
 
 function viewHome(){
+  ui.screen="home";
   var next=nextSession(),c=cur(),resume=!!(next&&c&&c.sid===next.id),nodes=[];
   nodes.push(h("h1",null,"Hi, ",h("span",{class:"hl",text:BANK.name}),"."));
   if(!next){
@@ -505,9 +506,27 @@ function viewDone(){
 }
 
 /* ---------- results on this computer, for the parent ---------- */
+/* Results saved from any computer, read back and opened with this page's key. */
+var remoteResults=null;
+async function loadRemote(){
+  if(!(BANK.sink&&BANK.sink.url))return [];
+  try{
+    var r=await fetch(BANK.sink.url+"/r.json?t="+Date.now(),{cache:"no-store",referrerPolicy:"no-referrer"});
+    if(!r.ok)return [];
+    var all=(await r.json())||{},out=[],k;
+    for(k in all){
+      var rec=all[k];if(!rec||rec.tag!==BANK.tag||!rec.ct)continue;
+      try{
+        var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(rec.iv)},KEY,b64ToBytes(rec.ct));
+        out.push(JSON.parse(new TextDecoder().decode(pt)));
+      }catch(e){}
+    }
+    return out;
+  }catch(e){return []}
+}
 function allResults(){
   var seen={},out=[];
-  (store.archive||[]).concat(store.outbox||[]).forEach(function(p){if(!p||!p.pid||seen[p.pid])return;seen[p.pid]=1;out.push(p)});
+  (store.archive||[]).concat(store.outbox||[],remoteResults||[]).forEach(function(p){if(!p||!p.pid||p.mode==="ping"||seen[p.pid])return;seen[p.pid]=1;out.push(p)});
   out.sort(function(a,b){return (a.finishedAt||"")<(b.finishedAt||"")?1:-1});
   return out;
 }
@@ -571,6 +590,11 @@ function resultSection(p){
   return h("section",{class:"kid"},parts);
 }
 function viewResults(){
+  ui.screen="results";
+  if(remoteResults===null&&BANK.sink&&BANK.sink.url){
+    remoteResults=[];
+    loadRemote().then(function(list){remoteResults=list;if(ui.screen==="results"&&list.length)viewResults()});
+  }
   var res=allResults(),c=cur();
   var text="Sentence lab results for "+BANK.name+"\n"+JSON.stringify(res.map(function(p){var q=JSON.parse(JSON.stringify(p));delete q.token;return q}));
   var box=h("textarea",{id:"results-text",readonly:true,hidden:true,"aria-label":"Results as text"});
@@ -581,7 +605,7 @@ function viewResults(){
   }});
   show([
     h("h1",null,"Results for ",h("span",{class:"hl",text:BANK.name})),
-    h("p",{class:"lede",text:res.length?"Everything finished on this computer, newest first.":"Nothing has been finished on this computer in this browser yet."}),
+    h("p",{class:"lede",text:res.length?"Every finished session, newest first.":"No finished sessions found yet."}),
     c&&c.records&&c.records.length?h("p",{class:"status",text:"One session is in progress: "+c.records.length+" answered so far."}):null,
     statusNode()
   ].concat(res.map(resultSection),[
