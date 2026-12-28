@@ -98,3 +98,25 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:1.2rem;color:var(--i
 .review .is-wrong::after{content:" \2715";font-weight:700;color:var(--miss);text-decoration:none;display:inline-block}
 .review .answer-line{font-size:1.15rem}
 .score{font-family:var(--display);font-weight:800;font-size:1.6rem}
+
+/* results, for the parent */
+.kid{border-top:2px solid var(--ink);padding-top:1rem;display:flex;flex-direction:column;gap:.7rem}
+.kid-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.meta{color:var(--muted);font-size:.9rem}
+.startat{font-size:1.05rem}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ladder li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.ladder .num{font-family:var(--display);font-weight:800;margin-right:.5rem;font-variant-numeric:tabular-nums}
+.marks{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;font-weight:700;white-space:nowrap}
+.m-ok{color:var(--ok)}.m-miss{color:var(--miss)}.m-idk{color:var(--muted)}
+.pill{font-size:.78rem;font-weight:700;border-radius:99px;padding:.15rem .6rem;border:2px solid currentColor;white-space:nowrap}
+.pill.solid{color:var(--ok)}.pill.shaky{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
+.pill.notyet{color:var(--miss)}.pill.none{color:var(--muted);border-style:dashed}
+.free{border-left:5px solid var(--mark);padding-left:.8rem}
+.free span{display:block;color:var(--muted);font-size:.85rem}
+details summary{cursor:pointer;color:var(--muted)}
+.answers{overflow-x:auto;margin-top:.5rem}
+.answers table{border-collapse:collapse;width:100%;font-size:.88rem}
+.answers th,.answers td{text-align:left;vertical-align:top;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+.answers td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{color:var(--muted);font-size:.85rem}

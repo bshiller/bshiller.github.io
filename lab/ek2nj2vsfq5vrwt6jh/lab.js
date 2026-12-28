@@ -6,7 +6,7 @@
 "use strict";
 
 var app=document.getElementById("app");
-var BANK=null,INDEX={},store=null,SKEY="";
+var BANK=null,INDEX={},store=null,SKEY="",KEY=null;
 var ui={screen:"loading",sel:null,feedback:null,free:"",send:"idle",err:null};
 var shownAt=0;
 
@@ -34,6 +34,7 @@ function b64ToBytes(s){
   for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
   return out;
 }
+function bytesToB64(u8){var s="";for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function show(nodes){app.replaceChildren.apply(app,nodes.filter(function(n){return n!=null&&n!==false}));try{window.scrollTo(0,0)}catch(e){}}
 
 /* ---------- loading and unlocking the bank ---------- */
@@ -46,8 +47,8 @@ async function loadBank(){
   if(!res.ok)throw {kind:"offline"};
   var env=await res.json();
   try{
-    var key=await crypto.subtle.importKey("raw",b64ToBytes(keyStr),{name:"AES-GCM"},false,["decrypt"]);
-    var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(env.iv)},key,b64ToBytes(env.ct));
+    KEY=await crypto.subtle.importKey("raw",b64ToBytes(keyStr),{name:"AES-GCM"},false,["encrypt","decrypt"]);
+    var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(env.iv)},KEY,b64ToBytes(env.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   }catch(e){throw {kind:"badkey"}}
 }
@@ -76,7 +77,21 @@ function doneToday(){
 }
 
 /* ---------- sending results ---------- */
+/* Results are encrypted with this page's own key before they leave the computer. */
+async function seal(payload){
+  var clean=JSON.parse(JSON.stringify(payload));delete clean.token;
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},KEY,new TextEncoder().encode(JSON.stringify(clean)));
+  return {v:1,tag:BANK.tag||"",at:new Date().toISOString(),iv:bytesToB64(iv),ct:bytesToB64(new Uint8Array(ct))};
+}
 async function post(payload){
+  if(BANK.sink&&BANK.sink.url){
+    try{
+      var sealed=JSON.stringify(await seal(payload));
+      var rs=await fetch(BANK.sink.url+"/r.json",{method:"POST",body:sealed,headers:{"Content-Type":"text/plain;charset=utf-8"},referrerPolicy:"no-referrer"});
+      return rs.ok;
+    }catch(e){return false}
+  }
   if(!BANK.endpoint)return false;
   var body=JSON.stringify(payload),opt={method:"POST",body:body,headers:{"Content-Type":"text/plain;charset=utf-8"},referrerPolicy:"no-referrer"};
   try{
@@ -278,6 +293,16 @@ function viewHome(){
       }})));
   }
   nodes.push(statusNode());
+  nodes.push(h("button",{class:"link",type:"button",text:"Results (for Dad)",onclick:viewResults}));
+  if(BANK.test){
+    var pingNote=h("span",{class:"status",role:"status"});
+    nodes.push(h("div",{class:"actions"},h("button",{class:"btn ghost",type:"button",text:"Send a test result",onclick:async function(){
+      pingNote.className="status";pingNote.textContent="Sending\u2026";
+      var now=new Date(),ok=await post({v:1,pid:"test-ping-"+stamp(now),kid:BANK.kid,session:"ping",mode:"ping",test:true,startedAt:now.toISOString(),finishedAt:now.toISOString(),items:[],free:null});
+      pingNote.className=ok?"status good":"status";
+      pingNote.textContent=ok?"Sent. The results connection works.":"Could not send. The results connection is not working.";
+    }}),pingNote));
+  }
   if(BANK.test)nodes.push(h("button",{class:"link",type:"button",text:"Start the test over",onclick:function(){
     store={done:{},outbox:store.outbox,misses:{},archive:store.archive};saveStore();viewHome();}}));
   show(nodes);
@@ -477,6 +502,94 @@ function viewDone(){
     statusNode(),
     h("div",{class:"actions end"},h("button",{class:"btn",type:"button",text:"Back to start",onclick:viewHome}))
   ]);
+}
+
+/* ---------- results on this computer, for the parent ---------- */
+function allResults(){
+  var seen={},out=[];
+  (store.archive||[]).concat(store.outbox||[]).forEach(function(p){if(!p||!p.pid||seen[p.pid])return;seen[p.pid]=1;out.push(p)});
+  out.sort(function(a,b){return (a.finishedAt||"")<(b.finishedAt||"")?1:-1});
+  return out;
+}
+function stepScore(records,step){
+  var its=records.filter(function(r){return r.step===step});
+  return {n:its.length,correct:its.filter(function(r){return r.correct}).length,items:its};
+}
+function verdict(sc){if(!sc.n)return "none";if(sc.correct===sc.n)return "solid";if(sc.correct<=1)return "notyet";return "shaky"}
+var PILL={solid:"Solid",shaky:"Shaky",notyet:"Not yet",none:"Not reached"};
+function answerText(item,rec){
+  if(rec.idk)return "Didn\u2019t know";
+  var a=rec.answer||{};
+  if(!item)return a.text||(a.words||[]).join(" ")||(a.bins||[]).join(", ")||"";
+  if(item.type==="choice")return a.text||"";
+  if(item.type==="tap")return (a.words||[]).join(" ");
+  if(item.type==="sort")return item.words.map(function(w,i){return w+" \u2192 "+((a.bins||[])[i]||"?")}).join(", ");
+  return a.text||"";
+}
+function correctText(item){
+  if(item.type==="choice")return item.options[item.answer];
+  if(item.type==="tap"){var t=tokens(item.sentence);return item.accept[0].map(function(i){return clean(t[i])}).join(" ")}
+  if(item.type==="sort")return item.words.map(function(w,i){return w+" \u2192 "+item.bins[item.answer[i]]}).join(", ");
+  return item.accept[0];
+}
+function marks(sc){
+  var span=h("span",{class:"marks","aria-label":sc.correct+" of "+sc.n+" right"});
+  sc.items.forEach(function(r){span.append(h("span",{class:r.correct?"m-ok":r.idk?"m-idk":"m-miss","aria-hidden":"true",text:r.correct?"\u25CF":r.idk?"?":"\u2715"}))});
+  return span;
+}
+function resultSection(p){
+  var s=sessionById(p.session),recs=p.items||[],bits=[];
+  try{bits.push(new Date(p.finishedAt).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}catch(e){}
+  try{bits.push(Math.max(1,Math.round((new Date(p.finishedAt)-new Date(p.startedAt))/60000))+" min")}catch(e){}
+  if(p.stoppedAfterStep)bits.push("stopped early after step "+p.stoppedAfterStep);
+  var sent=!(store.outbox||[]).some(function(o){return o.pid===p.pid});
+  bits.push(sent?"sent":"not sent yet");
+  var first=recs.filter(function(r){return !r.retry}),right=first.filter(function(r){return r.correct}).length;
+  var parts=[h("div",{class:"kid-head"},h("h2",{text:s?s.title:p.session}),h("span",{class:"meta",text:bits.join(" \u00B7 ")})),
+    h("p",{class:"startat"},h("strong",{text:right+" of "+first.length+" right"}),p.mode==="lesson"?" on the first try":"")];
+  if(p.mode==="check"&&s&&s.steps){
+    var start=null;
+    var rows=s.steps.map(function(name,i){
+      var sc=stepScore(recs,i+1),v=verdict(sc);
+      if(!start&&v!=="solid")start={n:i+1,name:name};
+      return h("li",null,h("span",null,h("span",{class:"num",text:String(i+1)}),name),marks(sc),h("span",{class:"pill "+v,text:PILL[v]}));
+    });
+    parts.push(h("p",{class:"startat"},"Suggested start: ",h("strong",{text:start?"Step "+start.n+", "+start.name:"Beyond step "+s.steps.length+". Every step looks solid."})));
+    parts.push(h("ol",{class:"ladder"},rows));
+  }
+  if(p.free)parts.push(h("p",{class:"free"},h("span",{text:"Their sentence"}),p.free));
+  parts.push(h("details",null,h("summary",{text:"Every answer"}),h("div",{class:"answers"},h("table",null,
+    h("thead",null,h("tr",null,h("th",{text:"Question"}),h("th",{text:"Answer given"}),h("th",{text:"Right answer"}),h("th",{text:"Time"}))),
+    h("tbody",null,recs.map(function(r){
+      var item=INDEX[r.id];
+      return h("tr",null,
+        h("td",{text:item?item.prompt+(item.quote?" "+item.quote:item.sentence?" "+item.sentence:""):r.id}),
+        h("td",{class:r.correct?"m-ok":r.idk?"m-idk":"m-miss",text:answerText(item,r)}),
+        h("td",{text:item?correctText(item):""}),
+        h("td",{class:"r",text:Math.round((r.ms||0)/1000)+" s"}));
+    }))))));
+  return h("section",{class:"kid"},parts);
+}
+function viewResults(){
+  var res=allResults(),c=cur();
+  var text="Sentence lab results for "+BANK.name+"\n"+JSON.stringify(res.map(function(p){var q=JSON.parse(JSON.stringify(p));delete q.token;return q}));
+  var box=h("textarea",{id:"results-text",readonly:true,hidden:true,"aria-label":"Results as text"});
+  var note=h("span",{class:"status",role:"status"});
+  var copyBtn=h("button",{class:"btn ghost",type:"button",text:"Copy results as text",onclick:function(){
+    function fallback(){box.hidden=false;box.value=text;box.focus();box.select();note.textContent="Select all of the text in the box and copy it."}
+    try{navigator.clipboard.writeText(text).then(function(){note.textContent="Copied. Paste it into an email or a message to Claude."},fallback)}catch(e){fallback()}
+  }});
+  show([
+    h("h1",null,"Results for ",h("span",{class:"hl",text:BANK.name})),
+    h("p",{class:"lede",text:res.length?"Everything finished on this computer, newest first.":"Nothing has been finished on this computer in this browser yet."}),
+    c&&c.records&&c.records.length?h("p",{class:"status",text:"One session is in progress: "+c.records.length+" answered so far."}):null,
+    statusNode()
+  ].concat(res.map(resultSection),[
+    res.length?h("p",{class:"legend",text:"\u25CF right   \u2715 wrong   ? didn\u2019t know.   Solid: all right. Shaky: some right. Not yet: one or none."}):null,
+    res.length?h("div",{class:"actions"},copyBtn,note):null,
+    res.length?box:null,
+    h("button",{class:"link",type:"button",text:"Back to start",onclick:viewHome})
+  ]));
 }
 
 /* ---------- start ---------- */
