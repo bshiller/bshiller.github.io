@@ -127,7 +127,7 @@ body.night{background:var(--deep2)}.night main{color:#fff;min-height:calc(100vh 
 .ghost{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-70%);background:var(--go);color:#0b1a2e;font-weight:600;border-radius:12px;padding:10px 16px}
 /* match day */
 .mt{border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}.mt.next{border-color:var(--deep);border-width:4px}
-.mt .when{color:var(--soft);font-size:16px}.pr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:2px solid var(--tint)}.pr>b{min-width:90px}
+.real{background:var(--tint);border-radius:18px;padding:16px;margin:12px 0}.real .slot:disabled{opacity:1}.mt .fact{margin:12px 0}.mt .when{color:var(--soft);font-size:16px}.pr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:2px solid var(--tint)}.pr>b{min-width:90px}
 .stp{display:inline-flex;align-items:center;gap:4px}.stp button{width:46px;height:46px;border-radius:12px;border:0;background:var(--tint);font-size:24px;font-weight:600}.lock{opacity:.75}.stp .num{font-size:38px;width:40px;text-align:center}
 select,input[type=text],textarea{border:2px solid var(--line);border-radius:12px;min-height:50px;padding:6px 12px;background:#fff;max-width:100%}
 .pts{background:var(--go);border-radius:9px;padding:3px 11px;font-weight:600;color:#0b1a2e}
@@ -277,6 +277,8 @@ const GAMES = {
   s: [['s1', '2026-12-26T15:00Z', 'Tottenham', 'Bournemouth'], ['s2', '2026-12-29T19:30Z', 'Tottenham', 'Brighton'], ['s3', '2027-01-03T16:30Z', 'Manchester City', 'Tottenham'], ['s4', '2027-01-06T19:30Z', 'Fulham', 'Tottenham'], ['s5', '2027-01-10T13:30Z', 'Mansfield Town', 'Tottenham', 'FA Cup'], ['s6', '2027-01-17T16:30Z', 'Tottenham', 'Leeds United'], ['s7', '2027-01-24T14:00Z', 'Crystal Palace', 'Tottenham'], ['s8', '2027-01-31T14:00Z', 'Tottenham', 'Sunderland'], ['s9', '2027-02-06T12:30Z', 'Ipswich Town', 'Tottenham'], ['s10', '2027-02-10T20:15Z', 'Tottenham', 'Manchester City'], ['s11', '2027-02-22T20:00Z', 'Brighton', 'Tottenham']],
   c: [['c1', '2026-12-25T19:30Z', 'Celtics', 'Miami Heat'], ['c2', '2026-12-29T01:00Z', 'Celtics', 'Cleveland Cavaliers'], ['c3', '2026-12-31T01:00Z', 'Chicago Bulls', 'Celtics'], ['c4', '2027-01-02T02:30Z', 'Utah Jazz', 'Celtics'], ['c5', '2027-01-03T03:00Z', 'Portland Trail Blazers', 'Celtics'], ['c6', '2027-01-05T02:00Z', 'Phoenix Suns', 'Celtics'], ['c7', '2027-01-08T03:00Z', 'Los Angeles Lakers', 'Celtics'], ['c8', '2027-01-10T03:30Z', 'LA Clippers', 'Celtics'], ['c9', '2027-01-12T00:30Z', 'Celtics', 'Houston Rockets'], ['c10', '2027-01-14T00:00Z', 'Celtics', 'New York Knicks'], ['c11', '2027-01-17T00:00Z', 'Celtics', 'Brooklyn Nets'], ['c12', '2027-01-18T20:00Z', 'Washington Wizards', 'Celtics'], ['c13', '2027-01-21T00:30Z', 'Celtics', 'Indiana Pacers'], ['c14', '2027-01-22T00:30Z', 'Celtics', 'Philadelphia 76ers'], ['c15', '2027-01-24T00:00Z', 'Celtics', 'Charlotte Hornets']]
 };
+// ESPN match numbers, used to fetch the real lineup on game day
+const EV = { s2: '401879186', s3: '401879180', s4: '401879173', s5: '401938982', s6: '401879165', s7: '401879163', s8: '401879153', s9: '401879149', s10: '401879140', s11: '401879137', c3: '401910222', c4: '401910240', c5: '401910250', c6: '401910262', c7: '401910289', c8: '401910304', c9: '401910315', c10: '401910328', c11: '401910352', c12: '401910365', c13: '401910377', c14: '401910385', c15: '401910402' };
 // crosswords: n number, w answer, c clue, x y start square, d across or down
 const CW = [{"t":"Warm-up","W":8,"H":6,"q":[{"n":2,"w":"BALL","c":"It is round and you kick it","x":4,"y":0,"d":"a"},{"n":5,"w":"SHIRT","c":"The top part of the uniform. It has a number on the back","x":0,"y":3,"d":"a"},{"n":1,"w":"FANS","c":"The people who cheer for a team","x":0,"y":0,"d":"d"},{"n":2,"w":"BOOTS","c":"Soccer players wear these on their feet. In America we say cleats","x":4,"y":0,"d":"d"},{"n":3,"w":"LONDON","c":"The big city where Spurs play","x":6,"y":0,"d":"d"},{"n":4,"w":"WHITE","c":"The color of the Spurs home shirt","x":2,"y":1,"d":"d"}]},
 {"t":"On the pitch","W":6,"H":7,"q":[{"n":1,"w":"CORNER","c":"A kick taken next to the flag","x":0,"y":0,"d":"a"},{"n":5,"w":"HEADER","c":"When you hit the ball with your head","x":0,"y":4,"d":"a"},{"n":6,"w":"SAVE","c":"What a goalkeeper makes when he stops a shot","x":2,"y":6,"d":"a"},{"n":2,"w":"NET","c":"The back of the goal is made of this","x":3,"y":0,"d":"d"},{"n":3,"w":"REFEREE","c":"The person with the whistle","x":5,"y":0,"d":"d"},{"n":4,"w":"PASS","c":"Kick the ball to a teammate","x":2,"y":3,"d":"d"}]},
@@ -464,11 +466,11 @@ const P = {};
 P.home = () => {
   const t = S.team, R = roster(t), n = R.filter(p => S.got[p.id]).length, g = nextGame(t);
   const G = [['trivia', 'Trivia', 'Get 7 right to win a pack', art.trivia()], t === 'c' ? ['buzzer', 'Buzzer beater', 'Score 12 to win a pack', art.buzz()] : ['shootout', 'Penalty shootout', 'Beat the rivals to win a pack', art.shoot()], ['guess', 'Guess the player', 'Fewer clues, more points', art.guess()], ['lineup', t === 'c' ? 'Starting five' : 'Pick your XI', 'You are the coach', art.xi(t)], ['matchday', 'Match day', 'Predict the score', art.match()], ['crosswords', 'Spurs crosswords', 'Finish one to win a pack', art.cross()], ['puzzles', 'Puzzles', 'Swap the pieces to fix the picture', art.puzzle(t)]];
-  view.innerHTML = `<section class="hero"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t === 'c' ? court() : stadium()}</svg><div class="in"><h1>${S.name ? esc(S.name) + (/s$/i.test(S.name) ? '’' : '’s') + '<br>' : ''}${t === 'c' ? 'Celtics HQ' : 'Spurs HQ'}</h1>${g ? `<button class="ticket" id="tk"><small>Next ${t === 'c' ? 'game' : 'match'}</small><b>${esc(g[2])} v ${esc(g[3])}</b><small>${when(g)}</small><em>${countdown(g)}</em></button>` : ''}</div></section>
+  view.innerHTML = `<section class="hero"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t === 'c' ? court() : stadium()}</svg><div class="in"><h1>${S.name ? esc(S.name) + (/s$/i.test(S.name) ? '’' : '’s') + '<br>' : ''}${t === 'c' ? 'Celtics HQ' : 'Spurs HQ'}</h1>${g ? `<button class="ticket" id="tk" data-g="${g[0]}"><small>Next ${t === 'c' ? 'game' : 'match'}</small><b>${esc(g[2])} v ${esc(g[3])}</b><small>${when(g)}</small><em>${countdown(g)}</em></button>` : ''}</div></section>
   <div class="wrap"><div class="games"><button class="big" data-go="album">${tile(art.album(t))}<span><b>Sticker album</b><small>${n} of ${R.length} stickers</small><div class="bar"><i style="width:${n / R.length * 100}%"></i></div></span></button>${G.slice(0, 6).map(x => `<button data-go="${x[0]}">${tile(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}<button class="big" data-go="wordsearch">${tile(art.wsearch())}<span><b>Word search</b><small>Find hidden Spurs and Celtics words</small></span></button><button class="big" data-go="puzzles">${tile(G[6][3])}<span><b>Puzzles</b><small>${G[6][2]}</small></span></button></div>
   <h2 style="margin-top:44px">Your badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${S.badges[b[0]] ? '' : 'no'}">${badgeArt(b)}<b>${b[1]}</b>${b[2]}</div>`).join('')}</div>
   <div class="foot row"><span style="flex:1 1 300px">Made by a fan, for a fan. Not an official Tottenham or Celtics page. Rosters checked December 24, 2026.</span><button class="btn quiet" data-go="grownups">For grown-ups</button></div></div>`;
-  if ($('#tk')) $('#tk').onclick = () => go('matchday');
+  if ($('#tk')) { $('#tk').onclick = () => go('matchday'); showLineup(g); }
 };
 const nextGame = t => GAMES[t].find(g => new Date(g[1]).getTime() + 2.500 * 36e5 > Date.now());
 const when = g => new Date(g[1]).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -562,11 +564,12 @@ function guessOne(v, turn, total, seen) {
 
 // lineup
 const FORM = { '4-3-3': [4, 3, 3], '4-4-2': [4, 4, 2], '4-2-3-1': [4, 2, 3, 1], '3-5-2': [3, 5, 2] };
+const pitchBg = c => c ? `<svg viewBox="0 0 300 400" preserveAspectRatio="none"><rect width="300" height="400" fill="#c98d4b"/>${Array.from({ length: 24 }, (_, i) => (i % 4 + (i >> 2)) % 2 ? `<rect x="${i % 4 * 75}" y="${(i >> 2) * 67}" width="75" height="67" fill="#b87a38"/>` : '').join('')}<path d="M95 400V240H205V400" fill="#00834a" stroke="#fff" stroke-width="4"/><path d="M95 240A55 55 0 0 1 205 240M20 400V270A130 190 0 0 1 280 270V400M120 380H180" fill="none" stroke="#fff" stroke-width="4"/></svg>` : `<svg viewBox="0 0 300 400" preserveAspectRatio="none"><rect width="300" height="400" fill="#2e9e4c"/>${[0, 2, 4, 6].map(i => `<rect y="${i * 50}" width="300" height="50" fill="#38b058"/>`).join('')}<g fill="none" stroke="#fff" stroke-width="3"><rect x="10" y="10" width="280" height="380"/><path d="M10 200H290M75 390V320H225V390M75 10V80H225V10M115 390V362H185V390"/><circle cx="150" cy="200" r="42"/></g></svg>`;
 P.lineup = () => {
   const c = S.team === 'c', slots = []; let team = c ? S.five : S.xi.s, sel = null;
   if (c) [[50, 18, 'Point guard'], [16, 36, 'Shooting guard'], [84, 36, 'Small forward'], [28, 66, 'Power forward'], [68, 72, 'Center']].forEach(s => slots.push(s));
   else { slots.push([50, 90, 'Goalie']); const f = FORM[S.xi.f]; f.forEach((k, i) => { const y = 72 - i * (58 / (f.length - 1)); for (let j = 0; j < k; j++) slots.push([k === 1 ? 50 : 13 + j * 74 / (k - 1), y, i === 0 ? 'Defender' : i === f.length - 1 ? 'Forward' : 'Midfield']); }); }
-  const bg = c ? `<svg viewBox="0 0 300 400" preserveAspectRatio="none"><rect width="300" height="400" fill="#c98d4b"/>${Array.from({ length: 24 }, (_, i) => (i % 4 + (i >> 2)) % 2 ? `<rect x="${i % 4 * 75}" y="${(i >> 2) * 67}" width="75" height="67" fill="#b87a38"/>` : '').join('')}<path d="M95 400V240H205V400" fill="#00834a" stroke="#fff" stroke-width="4"/><path d="M95 240A55 55 0 0 1 205 240M20 400V270A130 190 0 0 1 280 270V400M120 380H180" fill="none" stroke="#fff" stroke-width="4"/></svg>` : `<svg viewBox="0 0 300 400" preserveAspectRatio="none"><rect width="300" height="400" fill="#2e9e4c"/>${[0, 2, 4, 6].map(i => `<rect y="${i * 50}" width="300" height="50" fill="#38b058"/>`).join('')}<g fill="none" stroke="#fff" stroke-width="3"><rect x="10" y="10" width="280" height="380"/><path d="M10 200H290M75 390V320H225V390M75 10V80H225V10M115 390V362H185V390"/><circle cx="150" cy="200" r="42"/></g></svg>`;
+  const bg = pitchBg(c);
   const put = (id, i) => { for (const k in team) if (team[k] === id) { if (team[i]) team[k] = team[i]; else delete team[k]; } team[i] = id; sel = null; save(); snd.pop(); draw(); if (slots.every((_, k) => team[k])) badge('coach'); };
   function draw() {
     const used = new Set(Object.values(team)), top = $('.bench') ? $('.bench').scrollTop : 0;
@@ -587,6 +590,54 @@ P.lineup = () => {
   draw();
 };
 
+// the real lineup, announced about an hour before a match
+const LU = {}, POSN = {}, CORE = 'https://sports.core.api.espn.com/v2/sports/';
+try { Object.assign(LU, JSON.parse(localStorage.getItem(KEY + '.lu') || '{}')); } catch (e) { }
+const luPath = g => g[0][0] === 'c' ? 'basketball/leagues/nba' : 'soccer/leagues/' + (g[4] === 'FA Cup' ? 'eng.fa' : 'eng.1');
+const minsTo = g => (new Date(g[1]) - Date.now()) / 6e4;
+const luTime = g => minsTo(g) < (g[0][0] === 'c' ? 45 : 85) && minsTo(g) > -150;
+const getJ = async u => { const x = await fetch(CORE + u); if (!x.ok) throw x.status; return x.json(); };
+const depth = a => /^G/.test(a) ? 0 : /^(CD|CB|SW|RB|LB|D$)/.test(a) ? 1 : /^(DM|WB|RWB|LWB)/.test(a) ? 2 : /^(CM|RM|LM|M$)/.test(a) ? 3 : /^(AM|RW|LW)/.test(a) ? 4 : 5;
+const side = a => /-L$/.test(a) ? -1 : /-R$/.test(a) ? 1 : /^L/.test(a) ? -2 : /^R/.test(a) ? 2 : 0;
+async function getLineup(g) {
+  const c = g[0][0] === 'c', id = EV[g[0]], lg = luPath(g), need = c ? 5 : 11;
+  const d = await getJ(`${lg}/events/${id}/competitions/${id}/competitors/${c ? 2 : 367}/roster`), E = d.entries || [];
+  if (E.filter(e => e.starter).length !== need) return null;
+  const one = async e => {
+    const n = String(e.jersey), p = roster(c ? 'c' : 's').find(x => String(x.n) === n), o = { n, id: p ? p.id : '', nm: p ? p.short : e.displayName || '', st: !!e.starter };
+    if (!p && !o.nm) try { o.nm = (await getJ(`${lg}/athletes/${+e.playerId}`)).displayName || ''; } catch (x) { }
+    if (e.starter && !c) { const q = ((e.position || {}).$ref || '').match(/positions\/(\d+)/); if (q) try { o.a = POSN[q[1]] = POSN[q[1]] || (await getJ(`${lg}/positions/${q[1]}`)).abbreviation || ''; } catch (x) { } }
+    return o;
+  };
+  return { f: (d.formation || {}).summary || '', p: await Promise.all((c ? E.filter(e => e.starter) : E).map(one)) };
+}
+function lineupHtml(g) {
+  const c = g[0][0] === 'c', L = LU[g[0]];
+  if (!L) return luTime(g) || countdown(g) === 'Today!' ? `<p class="fact"><b>${c ? 'Starting five' : 'Lineup'}:</b> not out yet. ${c ? 'It usually shows up around tip-off.' : 'It usually comes out about an hour before kickoff.'} Leave this page open and it will pop up here!</p>` : '';
+  const st = L.p.filter(x => x.st), subs = L.p.filter(x => !x.st); let pos = [];
+  if (c) pos = [[50, 18], [16, 36], [84, 36], [28, 66], [68, 72]].map((q, i) => [q, st.slice().sort((a, b) => 'GFC'.indexOf((byId[a.id] || { pos: 'F' }).pos) - 'GFC'.indexOf((byId[b.id] || { pos: 'F' }).pos))[i]]);
+  else {
+    const o = st.slice().sort((a, b) => depth(a.a || 'M') - depth(b.a || 'M')); let f = L.f.split('-').map(Number); if (f.reduce((a, b) => a + b, 0) !== 10) f = [4, 3, 3];
+    pos.push([[50, 90], o.shift()]); f.forEach((k, i) => { const y = 72 - i * (58 / (f.length - 1)); o.splice(0, k).sort((a, b) => side(a.a || '') - side(b.a || '')).forEach((x, j) => pos.push([[k === 1 ? 50 : k === 2 ? 30 + j * 40 : 13 + j * 74 / (k - 1), y], x])); });
+  }
+  const mine = new Set(Object.values(c ? S.five : S.xi.s)), hit = st.filter(x => mine.has(x.id)).length;
+  const say1 = `${c ? 'The Celtics starting five' : 'The Spurs lineup'}: ${pos.map(x => (byId[x[1].id] || {}).name || x[1].nm || 'number ' + x[1].n).join(', ')}.`;
+  return `<div class="real"><div class="row" style="flex-wrap:nowrap">${sayBtn(say1)}<h3 style="flex:1">${c ? 'The starting five is out!' : `The lineup is out!${L.f ? ' ' + esc(L.f) : ''}`}</h3></div>${mine.size ? `<p style="margin:8px 0 0">You picked <b>${hit} of the ${st.length}</b> in ${c ? 'Starting five' : 'Pick your XI'}!</p>` : ''}<div class="xi" style="margin-top:14px"><div class="pitch">${pitchBg(c)}${pos.map(([q, x]) => { const p = byId[x.id]; return `<button class="slot" ${p ? `data-lp="${p.id}"` : 'disabled'} style="left:${q[0]}%;top:${q[1]}%"><svg viewBox="0 0 120 130">${shirt(p || { team: c ? 'c' : 's', n: esc(x.n), pos: x.a === 'G' ? 'G' : 'M' })}</svg><small>${esc(p ? p.short : x.nm || 'Number ' + x.n)}</small></button>`; }).join('')}</div>${subs.length ? `<div><h3 style="font-size:26px;margin-bottom:10px">Substitutes</h3><div class="bench" style="max-height:none">${subs.map(x => `<button class="chip" ${x.id ? `data-lp="${x.id}"` : 'disabled'}><span class="num">${esc(x.n)}</span><span>${esc(x.nm)}</span></button>`).join('')}</div></div>` : ''}</div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-lp]'); if (b) playerCard(byId[b.dataset.lp]); });
+let luBusy = false;
+async function pollLineup() { // looks once a minute, only when a match is close and the page is showing
+  if (luBusy || document.hidden) return; luBusy = true;
+  for (const t of ['s', 'c']) {
+    const g = nextGame(t); if (!g || !EV[g[0]] || LU[g[0]] || !luTime(g)) continue;
+    try { const L = await getLineup(g); if (L) { for (const k in LU) if (k[0] === t) delete LU[k]; LU[g[0]] = L; try { localStorage.setItem(KEY + '.lu', JSON.stringify(LU)); } catch (e) { } if (minsTo(g) > -20) toast(t === 'c' ? 'The Celtics starting five is out!' : 'The Spurs lineup is out!'); } } catch (e) { /* offline, or the feed is down: try again in a minute */ }
+    showLineup(g);
+  }
+  luBusy = false;
+}
+function showLineup(g) { const el = $('#lu-' + g[0]); if (el) el.innerHTML = lineupHtml(g); const k = $('#tk'); if (k && LU[g[0]] && k.dataset.g === g[0]) $('em', k).textContent = g[0][0] === 'c' ? 'See the starting five!' : 'See the lineup!'; }
+setInterval(pollLineup, 6e4); document.addEventListener('visibilitychange', pollLineup);
+
 // match day
 function points(g, fan) {
   const p = (S.pred[g[0]] || {})[fan], r = S.res[g[0]]; if (!p || !r) return null; let n = 0; if (g[0][0] === 's' && (r.h == null || p.h == null)) return null; if (g[0][0] === 'c' && !r.w) return null;
@@ -602,7 +653,7 @@ P.matchday = () => {
   const stp = (g, f, k, v) => `<span class="stp"><button data-g="${g[0]}" data-f="${esc(f)}" data-k="${k}" data-d="-1" aria-label="Fewer">−</button><span class="num">${v ?? '?'}</span><button data-g="${g[0]}" data-f="${esc(f)}" data-k="${k}" data-d="1" aria-label="More">+</button></span>`;
   const line = (g, f, lab, o) => { const lock = f !== '*' && started(g); const pt = f === '*' ? null : points(g, f); return `<div class="pr ${lock ? 'lock' : ''}"><b>${esc(lab)}</b>${c ? [g[2], g[3]].map((n, i) => `<button class="btn ${o.w === 'ha'[i] ? '' : 'quiet'}" data-g="${g[0]}" data-f="${esc(f)}" data-w="${'ha'[i]}" aria-pressed="${o.w === 'ha'[i]}">${esc(n)}</button>`).join('') : `${stp(g, f, 'h', o.h)}<span>–</span>${stp(g, f, 'a', o.a)}`}${sel(g, f, o.sc, c ? 'Top Celtics scorer' : 'First Spurs scorer')}${pt !== null ? `<span class="pts">${pt} ${pt === 1 ? 'point' : 'points'}</span>` : ''}</div>`; };
   view.innerHTML = `<div class="wrap"><div class="head"><div><h2>Match day</h2><p style="margin:6px 0 0">${c ? 'Right winner: 2 points. Right top scorer: 1 point.' : 'Exact score: 3 points. Right winner: 1 point. Right first scorer: 1 point.'}</p></div></div><div class="tbl">${fans.slice().sort((a, b) => tot(b) - tot(a)).map(f => `<div><span class="num">${tot(f)}</span>${esc(f)}</div>`).join('')}<form id="nf" class="row"><input type="text" id="fan" maxlength="14" placeholder="Add someone" aria-label="Add someone to play against" style="width:170px"><button class="btn quiet">Add</button></form></div>
-  ${show.map(g => `<section class="mt ${g === nx ? 'next' : ''}"><div class="when">${when(g)}${g[4] ? ', ' + g[4] : ''}. ${started(g) ? '' : countdown(g)}</div><h3>${esc(g[2])} v ${esc(g[3])}</h3>${fans.map(f => line(g, f, f, (S.pred[g[0]] || {})[f] || {})).join('')}${started(g) ? line(g, '*', 'What happened?', S.res[g[0]] || {}) : ''}</section>`).join('')}<p style="color:var(--soft);font-size:16px">Match times can change, so check with a grown-up. After a match, fill in “What happened?” to get your points.</p></div>`;
+  ${show.map(g => `<section class="mt ${g === nx ? 'next' : ''}"><div class="when">${when(g)}${g[4] ? ', ' + g[4] : ''}. ${started(g) ? '' : countdown(g)}</div><h3>${esc(g[2])} v ${esc(g[3])}</h3>${g === nx ? `<div id="lu-${g[0]}">${lineupHtml(g)}</div>` : ''}${fans.map(f => line(g, f, f, (S.pred[g[0]] || {})[f] || {})).join('')}${started(g) ? line(g, '*', 'What happened?', S.res[g[0]] || {}) : ''}</section>`).join('')}<p style="color:var(--soft);font-size:16px">Match times can change, so check with a grown-up. After a match, fill in “What happened?” to get your points.</p></div>`;
   $('#nf').onsubmit = e => { e.preventDefault(); const n = $('#fan').value.trim(); if (n && !fans.includes(n) && n !== '*') { S.fans.push(n); save(); P.matchday(); } };
   const get = d => d.f === '*' ? (S.res[d.g] = S.res[d.g] || {}) : ((S.pred[d.g] = S.pred[d.g] || {})[d.f] = (S.pred[d.g] || {})[d.f] || {});
   const redo = () => { save(); const y = scrollY; P.matchday(); scrollTo(0, y); if (!c) list.forEach(g => { const p = (S.pred[g[0]] || {})[me], r = S.res[g[0]]; if (p && r && r.h != null && p.h === r.h && p.a === r.a) badge('oracle'); }); };
@@ -751,7 +802,7 @@ P.grownups = () => {
     <p style="margin-top:12px"><b>Keep his progress safe.</b> In Safari tap Share, then Add to Home Screen, and always open it from that icon. Safari can clear a website's saved data if nobody visits for a week. The Home Screen version keeps its own progress, so add it before he starts playing.</p>
     <h3>Name</h3><form id="nmf" class="row" style="margin:8px 0 24px"><input type="text" id="nm" maxlength="14" value="${esc(S.name)}" aria-label="Name"><button class="btn quiet">Save</button></form>
     <h3>Backup</h3><p>Copy this code somewhere safe. Paste a code here and tap Restore to bring progress back or move it to another device.</p><textarea class="ink" id="bk" aria-label="Backup code">${esc(btoa(unescape(encodeURIComponent(JSON.stringify(S)))))}</textarea><div class="row" style="margin:8px 0 24px"><button class="btn quiet" id="cp">Copy</button><button class="btn quiet" id="rs">Restore</button><button class="btn quiet" id="rz">Erase everything</button></div>
-    <h3>Where the facts come from</h3><p>Rosters and shirt numbers: ${link('squad')}, ${link('realgm')} and ${link('croster')}. Player facts: each player's Wikipedia page, linked below. Rosters checked December 24, 2026.</p>
+    <h3>Where the facts come from</h3><p>Rosters and shirt numbers: ${link('squad')}, ${link('realgm')} and ${link('croster')}. Player facts: each player's Wikipedia page, linked below. Rosters checked December 24, 2026. On match day the lineup comes from ESPN, so this page needs the internet for that part.</p>
     <h3 style="margin-top:22px">Trivia answers</h3><ol>${[...QS, ...QC].map(q => `<li>${esc(q[0])} <b>${esc(q[1])}.</b> ${esc(q[5])} ${link(q[6])}</li>`).join('')}</ol>
     <h3>Crossword answers</h3><ol>${CW.map(p => `<li><b>${esc(p.t)}:</b> ${p.q.map(w => `${w.n} ${w.d === 'a' ? 'across' : 'down'} ${w.w}`).join(', ')}</li>`).join('')}</ol>
     <h3>Players</h3><ul>${ALL.map(p => `<li><b>${p.n} ${esc(p.name)}</b>, ${posName(p).toLowerCase()}, born ${bday(p).txt}. ${esc(p.facts.join(' '))} <a href="${p.wiki}" target="_blank" rel="noopener">Wikipedia</a></li>`).join('')}</ul></div>`;
@@ -776,7 +827,7 @@ function welcome() {
   sheet(`<div class="mid"><h2>Welcome to Spurs HQ!</h2><p>This is your own clubhouse. What's your name, captain?</p><form id="wf"><div class="row"><input type="text" id="wn" maxlength="14" autocomplete="off" aria-label="Your name" style="font-size:24px;width:240px;text-align:center"></div><div class="pack" style="margin:22px auto 14px;width:170px">${packArt('s')}</div><button class="btn go">Open my first pack</button></form></div>`); $('.x', over).hidden = true; $('.ov', over).onclick = null;
   $('#wf').onsubmit = e => { e.preventDefault(); S.name = $('#wn').value.trim() || 'Captain'; S.packs = 1; save(); bar(); rip('s', true); };
 }
-route(); if (!S.name) welcome();
+route(); if (!S.name) welcome(); pollLineup();
 
 </script>
 </body>
