@@ -592,7 +592,7 @@ P.lineup = () => {
 
 // the real lineup, announced about an hour before a match
 const LU = {}, POSN = {}, CORE = 'https://sports.core.api.espn.com/v2/sports/';
-try { Object.assign(LU, JSON.parse(localStorage.getItem(KEY + '.lu') || '{}')); } catch (e) { }
+try { Object.assign(LU, JSON.parse(localStorage.getItem(KEY + '.lu2') || '{}')); } catch (e) { }
 const luPath = g => g[0][0] === 'c' ? 'basketball/leagues/nba' : 'soccer/leagues/' + (g[4] === 'FA Cup' ? 'eng.fa' : 'eng.1');
 const minsTo = g => (new Date(g[1]) - Date.now()) / 6e4;
 const luTime = g => minsTo(g) < (g[0][0] === 'c' ? 45 : 85) && minsTo(g) > -150;
@@ -642,7 +642,7 @@ async function pollLineup() { // looks once a minute, only when a match is close
   if (luBusy || document.hidden) return; luBusy = true;
   for (const t of ['s', 'c']) {
     const g = nextGame(t); if (!g || !EV[g[0]] || LU[g[0]] || !luTime(g)) continue;
-    try { const L = await getLineup(g); if (L) { for (const k in LU) if (k[0] === t) delete LU[k]; LU[g[0]] = L; try { localStorage.setItem(KEY + '.lu', JSON.stringify(LU)); } catch (e) { } if (minsTo(g) > -20) toast(t === 'c' ? 'The Celtics starting five is out!' : 'The Spurs lineup is out!'); } } catch (e) { /* offline, or the feed is down: try again in a minute */ }
+    try { const L = await getLineup(g); if (L) { for (const k in LU) if (k[0] === t) delete LU[k]; LU[g[0]] = L; try { localStorage.setItem(KEY + '.lu2', JSON.stringify(LU)); } catch (e) { } if (minsTo(g) > -20) toast(t === 'c' ? 'The Celtics starting five is out!' : 'The Spurs lineup is out!'); } } catch (e) { /* offline, or the feed is down: try again in a minute */ }
     showLineup(g);
   }
   luBusy = false;
